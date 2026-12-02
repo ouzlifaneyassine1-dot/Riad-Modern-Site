@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecoles Riad</title>
+<link rel="icon" href="images/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400&family=Pixelify+Sans:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="decor" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+</div>
+
+<canvas id="scene-3d" aria-hidden="true"></canvas>
+<div class="message-fond" id="message-fond" aria-hidden="true"></div>
+
+<header class="barre">
+  <div class="titre scramble">Ecoles Riad</div>
+  <button class="bouton-menu" onclick="ouvrirMenu()" aria-label="Ouvrir le menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <line x1="4" y1="7" x2="20" y2="7"/>
+      <line x1="4" y1="12" x2="20" y2="12"/>
+      <line x1="4" y1="17" x2="20" y2="17"/>
+    </svg>
+  </button>
+  <nav id="menu">
+    <a href="#accueil">Accueil</a>
+    <a href="#cycles">Cycles</a>
+    <a class="bouton" href="https://www.ecole-riad.ma/" target="_blank" rel="noopener"><span class="scramble">Notre site officiel</span></a>
+  </nav>
+</header>
+
+<main class="hero" id="accueil">
+
+  <div class="hero-texte">
+    <div class="levrer">
+      <h1 class="scramble">Les Ecoles Riad</h1>
+    </div>
+    <div class="levrer">
+      <p class="description">
+        Quatre cycles, de la maternelle au lycée, à Aïn Chock depuis 2006.
+        Les réinscriptions pour 2026-2027 sont ouvertes.
+      </p>
+    </div>
+    <div class="levrer">
+      <p class="temoignage tilt">
+        <span class="texte">Chez les Ecoles Riad, on aime enseigner à notre façon.</span>
+        <span class="signature">Un élève des Écoles Riad</span>
+      </p>
+    </div>
+    <div class="levrer">
+      <a class="bouton bouton-principal tilt" href="https://www.ecole-riad.ma/" target="_blank" rel="noopener"><span class="scramble">Notre site officiel</span></a>
+    </div>
+  </div>
+
+  <div class="levrer hero-media">
+    <img class="hero-image tilt" src="images/hero.jpg" alt="Classe des Ecoles Riad">
+  </div>
+
+</main>
+
+<section id="cycles" class="cycles">
+  <h2 class="scramble">Nos cycles</h2>
+  <div class="cartes">
+    <div class="levrer">
+      <article class="carte">
+        <span class="boite-couche c6" aria-hidden="true"></span>
+        <span class="boite-couche c5" aria-hidden="true"></span>
+        <span class="boite-couche c4" aria-hidden="true"></span>
+        <span class="boite-couche c3" aria-hidden="true"></span>
+        <span class="boite-couche c2" aria-hidden="true"></span>
+        <span class="boite-couche c1" aria-hidden="true"></span>
+        <div class="carte-avant">
+          <img class="badge-carte" src="images/badge-etoile-transparent.png" alt="Badge etoile" loading="lazy">
+          <img src="images/maternelle.jpg" alt="Maternelle">
+          <h3 class="scramble">Maternelle</h3>
+          <p class="ages scramble">3 — 6 ans</p>
+          <p>Tout commence ici : curiosité, épanouissement et premiers pas vers l'autonomie.</p>
+        </div>
+      </article>
+    </div>
+    <div class="levrer">
+      <article class="carte">
+        <span class="boite-couche c6" aria-hidden="true"></span>
+        <span class="boite-couche c5" aria-hidden="true"></span>
+        <span class="boite-couche c4" aria-hidden="true"></span>
+        <span class="boite-couche c3" aria-hidden="true"></span>
+        <span class="boite-couche c2" aria-hidden="true"></span>
+        <span class="boite-couche c1" aria-hidden="true"></span>
+        <div class="carte-avant">
+          <img class="badge-carte" src="images/badge-planete-transparent.png" alt="Badge planete" loading="lazy">
+          <img src="images/primaire.jpg" alt="Primaire">
+          <h3 class="scramble">Primaire</h3>
+          <p class="ages scramble">6 — 12 ans</p>
+          <p>Découvrir, expérimenter, construire : les fondations du savoir et de l'imagination.</p>
+        </div>
+      </article>
+    </div>
+    <div class="levrer">
+      <article class="carte">
+        <span class="boite-couche c6" aria-hidden="true"></span>
+        <span class="boite-couche c5" aria-hidden="true"></span>
+        <span class="boite-couche c4" aria-hidden="true"></span>
+        <span class="boite-couche c3" aria-hidden="true"></span>
+        <span class="boite-couche c2" aria-hidden="true"></span>
+        <span class="boite-couche c1" aria-hidden="true"></span>
+        <div class="carte-avant">
+          <img class="badge-carte" src="images/badge-lune-transparent.png" alt="Badge lune" loading="lazy">
+          <img src="images/college.jpg" alt="Collège">
+          <h3 class="scramble">Collège</h3>
+          <p class="ages scramble">12 — 15 ans</p>
+          <p>Réfléchir, apprendre, se construire : l'amorce d'un chemin vers la responsabilité.</p>
+        </div>
+      </article>
+    </div>
+    <div class="levrer">
+      <article class="carte">
+        <span class="boite-couche c6" aria-hidden="true"></span>
+        <span class="boite-couche c5" aria-hidden="true"></span>
+        <span class="boite-couche c4" aria-hidden="true"></span>
+        <span class="boite-couche c3" aria-hidden="true"></span>
+        <span class="boite-couche c2" aria-hidden="true"></span>
+        <span class="boite-couche c1" aria-hidden="true"></span>
+        <div class="carte-avant">
+          <img class="badge-carte" src="images/badge-boussole-transparent.png" alt="Badge boussole" loading="lazy">
+          <img src="images/lycee.jpg" alt="Lycée">
+          <h3 class="scramble">Lycée</h3>
+          <p class="ages scramble">15 — 18 ans</p>
+          <p>Apprendre, argumenter, s'engager : le début d'un avenir prometteur.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="espace-bas" aria-hidden="true"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
