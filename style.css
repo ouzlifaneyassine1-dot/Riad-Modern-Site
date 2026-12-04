@@ -17,6 +17,9 @@
   --trait-fort: rgba(255, 255, 255, 0.26);
   --accent: #6fe7c2;
   --accent-doux: rgba(111, 231, 194, 0.14);
+  /* Variante foncee du theme clair : le contraste du texteaccentue
+     doit rester au-dessus de 4,5:1 sur fond clair. */
+  --accent-texte: #6fe7c2;
   --verre: rgba(0, 0, 0, 0.4);
   --verre-panneau: rgba(0, 0, 0, 0.4);
   --bouton-fond: #f3f4f3;
@@ -37,6 +40,7 @@ html[data-theme="light"] {
   --trait-fort: rgba(9, 24, 21, 0.26);
   --accent: #0e8d6d;
   --accent-doux: rgba(14, 141, 109, 0.12);
+  --accent-texte: #0a6b52;
   --verre: rgba(0, 0, 0, 0.18);
   --verre-panneau: rgba(0, 0, 0, 0.16);
   --bouton-fond: #0c100f;
@@ -1157,7 +1161,7 @@ html[data-theme="light"] .carte-media picture {
 .pied-lien {
   font-family: "Pixelify Sans", monospace;
   font-size: 14px;
-  color: var(--accent);
+  color: var(--accent-texte);
   text-decoration: none;
   text-underline-offset: 4px;
 }
@@ -1181,7 +1185,7 @@ html[data-theme="light"] .carte-media picture {
 }
 
 .pied-nav a:hover {
-  color: var(--accent);
+  color: var(--accent-texte);
   text-decoration: underline;
 }
 
