@@ -1,39 +1,58 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ecoles Riad</title>
+<meta name="description" content="Ecoles Riad — quatre cycles, de la maternelle au lycée, à Aïn Chock depuis 2006.">
+<meta name="theme-color" content="#000000">
+<title>Ecoles Riad — L'excellence académique</title>
 <link rel="icon" href="images/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400&family=Pixelify+Sans:wght@400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Pixelify+Sans:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+<!-- Points fixes (grille statique) derrière la scène 3D -->
+<div class="points-fixes" aria-hidden="true"></div>
+
+<!-- Formes floutées décoratives derrière le circuit -->
 <div class="decor" aria-hidden="true">
-  <span class="blob blob-1"></span>
-  <span class="blob blob-2"></span>
-  <span class="blob blob-3"></span>
+  <span class="forme forme-1"></span>
+  <span class="forme forme-2"></span>
+  <span class="forme forme-3"></span>
 </div>
 
 <canvas id="scene-3d" aria-hidden="true"></canvas>
 <div class="message-fond" id="message-fond" aria-hidden="true"></div>
 
 <header class="barre">
-  <div class="titre scramble">Ecoles Riad</div>
-  <button class="bouton-menu" onclick="ouvrirMenu()" aria-label="Ouvrir le menu">
+  <div class="titre scramble" data-i18n="brand">Ecoles Riad</div>
+  <button class="bouton-menu" type="button" onclick="ouvrirMenu()" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <line x1="4" y1="7" x2="20" y2="7"/>
       <line x1="4" y1="12" x2="20" y2="12"/>
       <line x1="4" y1="17" x2="20" y2="17"/>
     </svg>
   </button>
-  <nav id="menu">
-    <a href="#accueil">Accueil</a>
-    <a href="#cycles">Cycles</a>
-    <a class="bouton" href="https://www.ecole-riad.ma/" target="_blank" rel="noopener"><span class="scramble">Notre site officiel</span></a>
+  <nav id="menu" aria-label="Navigation principale">
+    <a href="#accueil" data-i18n="home">Accueil</a>
+    <a href="#engagement" data-i18n="engagement">Notre engagement</a>
+    <a href="#cycles" data-i18n="cycles">Nos cycles</a>
+    <a class="bouton" href="https://www.ecole-riad.ma/" target="_blank" rel="noopener"><span class="scramble" data-i18n="official">Site officiel</span></a>
+    <div class="preferences" role="group" aria-label="Préférences">
+      <button class="preference-switch" id="theme-toggle" type="button" role="switch" aria-checked="true" aria-label="Passer au thème clair">
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span class="switch-label">Sombre</span>
+      </button>
+      <button class="preference-switch" id="language-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to English">
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span class="switch-label">FR</span>
+      </button>
+    </div>
   </nav>
 </header>
 
@@ -41,33 +60,41 @@
 
   <div class="hero-texte">
     <div class="levrer">
-      <h1 class="scramble">Les Ecoles Riad</h1>
+      <h1>
+        <span class="titre-plein scramble" data-i18n="titleFirst">Les Ecoles</span>
+        <span class="titre-vide scramble" data-i18n="titleSecond">Riad</span>
+      </h1>
     </div>
     <div class="levrer">
-      <p class="description">
-        Quatre cycles, de la maternelle au lycée, à Aïn Chock depuis 2006.
-        Les réinscriptions pour 2026-2027 sont ouvertes.
-      </p>
+      <p class="description" data-i18n="description">Quatre cycles, de la maternelle au lycée, à Aïn Chock depuis 2006. Les réinscriptions pour 2026–2027 sont ouvertes.</p>
     </div>
     <div class="levrer">
       <p class="temoignage tilt">
-        <span class="texte">Chez les Ecoles Riad, on aime enseigner à notre façon.</span>
-        <span class="signature">Un élève des Écoles Riad</span>
+        <span class="texte" data-i18n="quote">Chez les Ecoles Riad, on aime enseigner à notre façon.</span>
+        <span class="signature" data-i18n="signature">Un élève des Ecoles Riad</span>
       </p>
     </div>
     <div class="levrer">
-      <a class="bouton bouton-principal tilt" href="https://www.ecole-riad.ma/" target="_blank" rel="noopener"><span class="scramble">Notre site officiel</span></a>
+      <a class="bouton bouton-principal tilt" href="https://www.ecole-riad.ma/" target="_blank" rel="noopener"><span class="scramble" data-i18n="official">Site officiel</span></a>
     </div>
   </div>
 
   <div class="levrer hero-media">
-    <img class="hero-image tilt" src="images/hero.jpg" alt="Classe des Ecoles Riad">
+    <img class="hero-image tilt" src="images/hero.jpg" alt="Classe des Ecoles Riad" data-i18n-alt="heroAlt" fetchpriority="high" decoding="async">
   </div>
 
 </main>
 
+<section class="engagement" id="engagement">
+  <div class="panneau levrer">
+    <h2 class="scramble" data-i18n="commitmentTitle">L'excellence académique au cœur de notre mission</h2>
+    <p data-i18n="commitmentOne">L'excellence académique est au cœur de notre mission éducative. Nous honorons chaque jour cet engagement afin de former des leaders visionnaires, compétents et consciencieux, prêts à s'intégrer pleinement dans la société et à contribuer activement à son progrès. Aux Ecoles Riad, nous favorisons une pédagogie active et innovante, axée sur la créativité, l'esprit critique et l'apprentissage interactif.</p>
+    <p data-i18n="commitmentTwo">L'efficacité de notre enseignement repose sur le respect des besoins de chaque apprenant et sur le développement de son intelligence émotionnelle, afin de favoriser son épanouissement et sa réussite : chaque élève bénéficie d'un suivi personnalisé pour révéler pleinement son potentiel. Grâce à des outils modernes, des supports divers et des projets éducatifs motivants et interactifs, l'apprentissage stimule la créativité, la curiosité et l'implication de chacun.</p>
+  </div>
+</section>
+
 <section id="cycles" class="cycles">
-  <h2 class="scramble">Nos cycles</h2>
+  <h2 class="scramble" data-i18n="cyclesTitle">Nos cycles</h2>
   <div class="cartes">
     <div class="levrer">
       <article class="carte">
@@ -78,11 +105,11 @@
         <span class="boite-couche c2" aria-hidden="true"></span>
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
-          <img class="badge-carte" src="images/badge-etoile-transparent.png" alt="Badge etoile" loading="lazy">
-          <img src="images/maternelle.jpg" alt="Maternelle">
-          <h3 class="scramble">Maternelle</h3>
+          <img class="badge-carte" src="images/badge-etoile-transparent.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <img src="images/maternelle.jpg" alt="Maternelle" data-i18n-alt="preschool" loading="lazy" decoding="async">
+          <h3 class="scramble" data-i18n="preschool">Maternelle</h3>
           <p class="ages scramble">3 — 6 ans</p>
-          <p>Tout commence ici : curiosité, épanouissement et premiers pas vers l'autonomie.</p>
+          <p data-i18n="preschoolText">Tout commence ici : curiosité, épanouissement et premiers pas vers l'autonomie.</p>
         </div>
       </article>
     </div>
@@ -95,11 +122,11 @@
         <span class="boite-couche c2" aria-hidden="true"></span>
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
-          <img class="badge-carte" src="images/badge-planete-transparent.png" alt="Badge planete" loading="lazy">
-          <img src="images/primaire.jpg" alt="Primaire">
-          <h3 class="scramble">Primaire</h3>
+          <img class="badge-carte" src="images/badge-planete-transparent.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <img src="images/primaire.jpg" alt="Primaire" data-i18n-alt="primary" loading="lazy" decoding="async">
+          <h3 class="scramble" data-i18n="primary">Primaire</h3>
           <p class="ages scramble">6 — 12 ans</p>
-          <p>Découvrir, expérimenter, construire : les fondations du savoir et de l'imagination.</p>
+          <p data-i18n="primaryText">Découvrir, expérimenter, construire : les fondations du savoir et de l'imagination.</p>
         </div>
       </article>
     </div>
@@ -112,11 +139,11 @@
         <span class="boite-couche c2" aria-hidden="true"></span>
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
-          <img class="badge-carte" src="images/badge-lune-transparent.png" alt="Badge lune" loading="lazy">
-          <img src="images/college.jpg" alt="Collège">
-          <h3 class="scramble">Collège</h3>
+          <img class="badge-carte" src="images/badge-lune-transparent.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <img src="images/college.jpg" alt="Collège" data-i18n-alt="middle" loading="lazy" decoding="async">
+          <h3 class="scramble" data-i18n="middle">Collège</h3>
           <p class="ages scramble">12 — 15 ans</p>
-          <p>Réfléchir, apprendre, se construire : l'amorce d'un chemin vers la responsabilité.</p>
+          <p data-i18n="middleText">Réfléchir, apprendre, se construire : l'amorce d'un chemin vers la responsabilité.</p>
         </div>
       </article>
     </div>
@@ -129,11 +156,11 @@
         <span class="boite-couche c2" aria-hidden="true"></span>
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
-          <img class="badge-carte" src="images/badge-boussole-transparent.png" alt="Badge boussole" loading="lazy">
-          <img src="images/lycee.jpg" alt="Lycée">
-          <h3 class="scramble">Lycée</h3>
+          <img class="badge-carte" src="images/badge-boussole-transparent.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <img src="images/lycee.jpg" alt="Lycée" data-i18n-alt="high" loading="lazy" decoding="async">
+          <h3 class="scramble" data-i18n="high">Lycée</h3>
           <p class="ages scramble">15 — 18 ans</p>
-          <p>Apprendre, argumenter, s'engager : le début d'un avenir prometteur.</p>
+          <p data-i18n="highText">Apprendre, argumenter, s'engager : le début d'un avenir prometteur.</p>
         </div>
       </article>
     </div>
