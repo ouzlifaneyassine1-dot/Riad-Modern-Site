@@ -87,9 +87,77 @@ body {
   border-radius: 8px;
 }
 
+html {
+  scrollbar-color: var(--trait-fort) var(--bg);
+  scrollbar-width: thin;
+}
+
+body {
+  caret-color: var(--accent);
+}
+
+/* Titres equilibres, paragraphes sans mot coupe en fin de ligne */
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Etats indisponibles : lisibles mais clairement hors service */
+
+.segment-option:disabled,
+.bouton[aria-disabled="true"] {
+  color: var(--texte-faible);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* Acces direct au contenu : invisible jusqu'a la tabulation */
+
+.lien-evitement {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 18px;
+  font-family: "Pixelify Sans", monospace;
+  font-size: 14px;
+  color: var(--bouton-texte);
+  text-decoration: none;
+  background: var(--bouton-fond);
+  border-radius: 999px;
+  box-shadow: var(--ombre);
+  transform: translateY(-160%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lien-evitement:focus-visible {
+  transform: translateY(0);
+}
+
+/* Region de annonce pour les lecteurs d'ecran */
+
+.annonce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -344,6 +412,8 @@ nav a.bouton {
 
 .controle-panneau {
   width: min(272px, calc(100vw - 32px));
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
   padding: 16px;
   border: 1px solid var(--trait);
   border-radius: 20px;
@@ -515,6 +585,10 @@ nav a.bouton {
   padding: 92px 24px 64px;
 }
 
+main:focus {
+  outline: none;
+}
+
 .hero-texte {
   flex: 1;
 }
@@ -532,17 +606,26 @@ nav a.bouton {
   color: var(--texte);
 }
 
+/* « Riad » en contour : trait plus fin et halo diffus qui adoucit
+   les angles pixelises de la police. */
+
 .titre-vide {
   display: block;
   color: transparent;
-  -webkit-text-stroke: 2px var(--texte);
+  -webkit-text-stroke: 1.5px var(--texte);
   paint-order: stroke fill;
+  filter: drop-shadow(0 1px 0 rgba(243, 244, 243, 0.32)) drop-shadow(0 0 8px rgba(243, 244, 243, 0.2));
+}
+
+html[data-theme="light"] .titre-vide {
+  filter: drop-shadow(0 1px 0 rgba(12, 16, 15, 0.24)) drop-shadow(0 0 8px rgba(12, 16, 15, 0.14));
 }
 
 .description {
   max-width: 58ch;
   margin: 0 0 28px;
   font-size: 19px;
+  font-weight: 500;
   line-height: 1.65;
   color: var(--texte-doux);
 }
@@ -658,26 +741,6 @@ nav a.bouton {
   color: var(--accent);
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-  font-family: "Pixelify Sans", monospace;
-  font-size: 13px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--texte-faible);
-}
-
-.eyebrow i {
-  display: block;
-  width: 28px;
-  height: 1px;
-  background: var(--accent);
-  box-shadow: 0 0 14px var(--accent);
-}
-
 .panneau p {
   max-width: 76ch;
   margin: 0 0 16px;
@@ -694,6 +757,7 @@ nav a.bouton {
 
 .panneau .lead {
   max-width: 62ch;
+  font-weight: 500;
   color: var(--texte);
 }
 
@@ -746,11 +810,20 @@ nav a.bouton {
 }
 
 .cycles h2 {
-  margin: 0 0 44px;
+  margin: 0 0 18px;
   font-family: "Pixelify Sans", monospace;
   font-size: clamp(28px, 3.8vw, 44px);
   line-height: 1.2;
   letter-spacing: 0.01em;
+}
+
+.cycles-intro {
+  max-width: 58ch;
+  margin: 0 0 44px;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--texte-doux);
 }
 
 .cartes {
@@ -901,12 +974,12 @@ nav a.bouton {
 
 .carte h3,
 .carte p,
-.carte img {
+.carte-media > img {
   position: relative;
   transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.levrer.vu .carte:hover img {
+.levrer.vu .carte:hover .carte-media > img {
   transform: translateZ(10px);
 }
 
@@ -915,7 +988,7 @@ nav a.bouton {
   transform: translateZ(6px);
 }
 
-.carte img {
+.carte-media > img {
   display: block;
   width: 100%;
   height: 160px;
@@ -946,32 +1019,40 @@ nav a.bouton {
   color: var(--texte-doux);
 }
 
-/* Badge vectoriel : minuscule, colle au coin haut-droit de l'image */
+/* Badge original de l'ecole : 30 px, colle au coin haut-droit de l'image */
 
 .carte-media {
   position: relative;
   transform-style: preserve-3d;
 }
 
-.carte .badge-carte {
+.carte-media picture {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 8px;
+  right: 8px;
   z-index: 4;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: contain;
+  width: 30px;
+  height: 30px;
   pointer-events: none;
   filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.55));
   transform: translateZ(14px);
 }
 
-.levrer.vu .carte:hover .badge-carte {
+.carte .badge-carte {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+  transform: none;
+}
+
+.levrer.vu .carte:hover .carte-media picture {
   transform: translateZ(26px) scale(1.08);
 }
 
-.carte .badge-carte + img {
+.carte-media > img {
   border: 1px solid var(--trait);
 }
 
@@ -996,7 +1077,7 @@ html[data-theme="light"] .levrer.vu .carte:hover .boite-couche.c6 {
   box-shadow: 30px 40px 66px -12px rgba(18, 45, 39, 0.4);
 }
 
-html[data-theme="light"] .carte .badge-carte {
+html[data-theme="light"] .carte-media picture {
   filter: drop-shadow(0 3px 7px rgba(18, 45, 39, 0.3));
 }
 
@@ -1026,8 +1107,82 @@ html[data-theme="light"] .carte .badge-carte {
 .cartes .levrer:nth-child(4) .carte { transition-delay: 0.48s; }
 
 .espace-bas {
-  height: 120vh;
+  height: 56vh;
   pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Pied de page
+   -------------------------------------------------------------------------- */
+
+.pied {
+  position: relative;
+  z-index: 3;
+  border-top: 1px solid var(--trait);
+  background: var(--bg-doux);
+}
+
+.pied-grille {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 32px 48px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 24px 56px;
+}
+
+.pied-bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pied-marque {
+  margin: 0;
+  font-family: "Pixelify Sans", monospace;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  color: var(--texte);
+}
+
+.pied-ligne {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--texte-faible);
+}
+
+.pied-lien {
+  font-family: "Pixelify Sans", monospace;
+  font-size: 14px;
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+
+.pied-lien:hover {
+  text-decoration: underline;
+}
+
+.pied-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pied-nav a {
+  font-size: 13.5px;
+  color: var(--texte-doux);
+  text-decoration: none;
+  text-underline-offset: 4px;
+  transition: color 0.3s ease;
+}
+
+.pied-nav a:hover {
+  color: var(--accent);
+  text-decoration: underline;
 }
 
 /* --------------------------------------------------------------------------
@@ -1101,7 +1256,7 @@ html[data-theme="light"] .carte .badge-carte {
   }
 
   .titre-vide {
-    -webkit-text-stroke-width: 1.5px;
+    -webkit-text-stroke-width: 1.25px;
   }
 
   .controle-panneau {
@@ -1111,6 +1266,18 @@ html[data-theme="light"] .carte .badge-carte {
   .segment-option {
     min-width: 48px;
     padding: 6px 10px;
+  }
+
+  .pied-grille {
+    flex-direction: column;
+    gap: 26px;
+    padding: 36px 20px 44px;
+  }
+
+  .pied-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px 18px;
   }
 }
 

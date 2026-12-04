@@ -10,12 +10,38 @@
   /* ---------------------------------------------------------------- Menu */
 
   var boutonMenu = document.querySelector(".bouton-menu");
+  var menu = document.getElementById("menu");
 
-  window.ouvrirMenu = function () {
-    var menu = document.getElementById("menu");
-    var ouvert = menu.classList.toggle("ouvert");
-    if (boutonMenu) boutonMenu.setAttribute("aria-expanded", String(ouvert));
-  };
+  function ouvrirMenu(ouvert) {
+    if (!menu) return;
+    var etat = typeof ouvert === "boolean" ? ouvert : !menu.classList.contains("ouvert");
+    menu.classList.toggle("ouvert", etat);
+    if (boutonMenu) boutonMenu.setAttribute("aria-expanded", String(etat));
+    if (boutonMenu) {
+      boutonMenu.setAttribute("aria-label", etat ? textes[langueActive].menuClose : textes[langueActive].menu);
+    }
+    if (etat) {
+      var premier = menu.querySelector("a");
+      if (premier) premier.focus();
+    }
+  }
+
+  if (boutonMenu && menu) {
+    boutonMenu.addEventListener("click", function () {
+      ouvrirMenu();
+    });
+
+    menu.addEventListener("click", function (e) {
+      if (e.target.closest("a")) ouvrirMenu(false);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menu.classList.contains("ouvert")) {
+        ouvrirMenu(false);
+        boutonMenu.focus();
+      }
+    });
+  }
 
   /* -------------------------------------------- Inclinaison au survol (3D) */
   /* Le rectangle est mis en cache et invalide au defilement : moins de
@@ -171,17 +197,18 @@
         "Quatre cycles, de la maternelle au lycée, à Aïn Chock depuis 2006. Les réinscriptions pour 2026–2027 sont ouvertes.",
       quote: "Chez les Ecoles Riad, on aime enseigner à notre façon.",
       signature: "Un élève des Ecoles Riad",
-      commitmentEyebrow: "Notre mission",
       commitmentTitle: "Excellence, exigence, humanité",
       commitmentOne:
         "Former des élèves exigeants et bienveillants, capables de transformer leur environnement plutôt que de le subir.",
       commitmentTwo:
-        "Pédagogie active, esprit critique, projets concrets : chaque cours cultive la curiosité, l'intelligence émotionnelle et l'autonomie. Un suivi personnalisé et des outils modernes rendent chaque apprentissage vivant, exigeant et interactif.",
+        "Des cours actifs, des projets réels, le goût du dialogue : chaque élève travaille sa curiosité, son intelligence émotionnelle et son autonomie. Un suivi tout au long de l'année l'aide à avancer à son rythme.",
       pillarOne: "Exigence intellectuelle",
       pillarTwo: "Esprit d'initiative",
       pillarThree: "Humanité et respect",
       pillarsLabel: "Nos engagements",
       cyclesTitle: "Nos cycles",
+      cyclesIntro:
+        "Quatre cycles, une même exigence : chaque élève avance à son rythme, accompagné par une équipe qui connaît son prénom.",
       preschool: "Maternelle",
       preschoolText: "Tout commence ici : curiosité, épanouissement et premiers pas vers l'autonomie.",
       primary: "Primaire",
@@ -195,11 +222,19 @@
       themeClair: "Clair",
       themeLabel: "Thème",
       languageLabel: "Langue",
+      soundLabel: "Sons",
+      soundOn: "On",
+      soundOff: "Off",
       preferences: "Préférences d'affichage",
-      displayPrefs: "Affichage",
       menu: "Ouvrir le menu",
+      menuClose: "Fermer le menu",
       navigation: "Navigation principale",
-      docTitle: "Ecoles Riad — L'excellence académique"
+      skipLink: "Aller au contenu",
+      footerNavLabel: "Liens de pied de page",
+      footerAddress: "Aïn Chock, Casablanca — depuis 2006",
+      footerReinscription: "Réinscriptions 2026–2027 ouvertes",
+      languageSwitched: "Langue française activée",
+      docTitle: "Ecoles Riad — Quatre cycles, de la maternelle au lycée"
     },
     en: {
       brand: "Ecoles Riad",
@@ -213,17 +248,18 @@
         "Four school stages, from preschool to high school, in Aïn Chock since 2006. Enrollment for 2026–2027 is open.",
       quote: "At Ecoles Riad, we love teaching in our own way.",
       signature: "An Ecoles Riad student",
-      commitmentEyebrow: "Our mission",
       commitmentTitle: "Excellence, rigour, humanity",
       commitmentOne:
         "Shaping demanding and kind students who transform their environment instead of merely accepting it.",
       commitmentTwo:
-        "Active teaching, critical thinking and hands-on projects: every lesson grows curiosity, emotional intelligence and independence. Personal guidance and modern tools keep learning alive, demanding and interactive.",
+        "Active lessons, real projects and a taste for discussion: every student works on curiosity, emotional intelligence and independence. Year-round support helps each one move at their own pace.",
       pillarOne: "Intellectual rigour",
       pillarTwo: "Initiative",
       pillarThree: "Humanity and respect",
       pillarsLabel: "Our commitments",
       cyclesTitle: "Our programs",
+      cyclesIntro:
+        "Four stages, the same high expectations: every student moves at their own pace, supported by a team that knows them by name.",
       preschool: "Preschool",
       preschoolText: "Everything starts here: curiosity, flourishing and the first steps towards independence.",
       primary: "Primary school",
@@ -237,11 +273,19 @@
       themeClair: "Light",
       themeLabel: "Theme",
       languageLabel: "Language",
+      soundLabel: "Sounds",
+      soundOn: "On",
+      soundOff: "Off",
       preferences: "Display preferences",
-      displayPrefs: "Display",
       menu: "Open the menu",
+      menuClose: "Close the menu",
       navigation: "Main navigation",
-      docTitle: "Ecoles Riad — Academic excellence"
+      skipLink: "Skip to content",
+      footerNavLabel: "Footer links",
+      footerAddress: "Aïn Chock, Casablanca — since 2006",
+      footerReinscription: "Enrollment for 2026–2027 is open",
+      languageSwitched: "English language enabled",
+      docTitle: "Ecoles Riad — Four school stages, from preschool to high school"
     }
   };
 
@@ -263,8 +307,10 @@
 
   var langueActive = lirePreference("riad-langue", "fr") === "en" ? "en" : "fr";
   var themeActif = lirePreference("riad-theme", "dark") === "light" ? "light" : "dark";
+  var sonActif = lirePreference("riad-son", "on") !== "off";
   var segmentTheme = document.getElementById("segment-theme");
   var segmentLangue = document.getElementById("segment-langue");
+  var segmentSon = document.getElementById("segment-son");
   var controle = document.getElementById("controle");
   var controleBouton = document.getElementById("controle-bouton");
   var controlePanneau = document.getElementById("controle-panneau");
@@ -286,6 +332,7 @@
   function positionnerPouces() {
     positionnerPouce(segmentTheme, themeActif, "data-theme-option");
     positionnerPouce(segmentLangue, langueActive, "data-lang-option");
+    positionnerPouce(segmentSon, sonActif ? "on" : "off", "data-sound-option");
   }
 
   function mettreAJourCommandes() {
@@ -306,6 +353,14 @@
       positionnerPouce(segmentLangue, langueActive, "data-lang-option");
     }
 
+    if (segmentSon) {
+      segmentSon.querySelectorAll("[data-sound-option]").forEach(function (el) {
+        var actif = (el.dataset.soundOption === "on") === sonActif;
+        el.setAttribute("aria-checked", String(actif));
+      });
+      positionnerPouce(segmentSon, sonActif ? "on" : "off", "data-sound-option");
+    }
+
     if (controlePanneau) controlePanneau.setAttribute("aria-label", t.preferences);
     if (controleBouton) {
       controleBouton.setAttribute("aria-label", t.preferences);
@@ -313,7 +368,10 @@
     }
 
     if (nav) nav.setAttribute("aria-label", t.navigation);
-    if (boutonMenu) boutonMenu.setAttribute("aria-label", t.menu);
+    if (boutonMenu) {
+      var menuOuvert = menu && menu.classList.contains("ouvert");
+      boutonMenu.setAttribute("aria-label", menuOuvert ? t.menuClose : t.menu);
+    }
   }
 
   function appliquerLangue(langue, animer) {
@@ -346,6 +404,9 @@
     document.title = textes[langue].docTitle;
     mettreAJourCommandes();
     ecrirePreference("riad-langue", langue);
+
+    var annonce = document.getElementById("annonce");
+    if (annonce) annonce.textContent = textes[langue].languageSwitched;
   }
 
   function appliquerTheme(theme) {
@@ -374,6 +435,32 @@
       activerAudio();
       appliquerLangue(option.dataset.langOption, true);
       jouerSon("bascule", 0.3);
+    });
+  }
+
+  if (segmentSon) {
+    segmentSon.addEventListener("click", function (e) {
+      var option = e.target.closest("[data-sound-option]");
+      if (!option) return;
+
+      var wanted = option.dataset.soundOption === "on";
+      if (wanted === sonActif) return;
+
+      if (wanted) {
+        sonActif = true;
+        activerAudio();
+        ecrirePreference("riad-son", "on");
+        mettreAJourCommandes();
+        jouerSon("bascule", 0.3);
+      } else {
+        /* Signal grave avant de couper : on confirme la desactivation. */
+        jouerSon("erreur", 0.18, function () {
+          jouerNote(330, 220, 0.3, "sine", 0.022, 0);
+        });
+        sonActif = false;
+        ecrirePreference("riad-son", "off");
+        mettreAJourCommandes();
+      }
     });
   }
 
@@ -463,9 +550,10 @@
   }
 
   /* ---------------------------------- Sons : fichiers libres + repli synthetique */
-  /* Les sons proviennent de Mixkit (licence Mixkit, attribution facultative) :
-     survol, clic, bascule de theme et signal positif. Si un fichier ne peut
-     pas etre decode, le synthétiseur prend le relais. */
+  /* Sons d'interface telecharges sur Mixkit (licence Mixkit, attribution
+     facultative) : survol, clic, focus, navigation, ouverture de menu,
+     bascule de theme et signal positif. Si un fichier ne peut pas etre decode,
+     le synthetiseur prend le relais. */
 
   var audioCtx = null;
   var gainMaitre = null;
@@ -474,13 +562,18 @@
   var sonsPrecharges = false;
 
   var CHEMINS_SONS = {
-    survol: "sounds/clic-doux.mp3",
-    clic: "sounds/clic-interface.mp3",
+    survol: "sounds/survol.mp3",
+    clic: "sounds/clic.mp3",
+    focus: "sounds/focus.mp3",
+    navigation: "sounds/navigation.mp3",
+    menu: "sounds/menu.mp3",
     bascule: "sounds/bascule.mp3",
-    positif: "sounds/positif.mp3"
+    positif: "sounds/positif.mp3",
+    erreur: "sounds/erreur.mp3"
   };
 
   function activerAudio() {
+    if (!sonActif) return;
     if (!audioCtx) {
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
@@ -517,7 +610,7 @@
   }
 
   function prechargerSons() {
-    if (sonsPrecharges) return;
+    if (sonsPrecharges || !sonActif) return;
     sonsPrecharges = true;
 
     var lancer = function () {
@@ -534,7 +627,7 @@
   }
 
   function jouerSon(cle, volume, repli) {
-    if (!audioCtx) return;
+    if (!audioCtx || !sonActif) return;
 
     var diffuser = function () {
       Promise.resolve(chargerSon(cle)).then(function (tampon) {
@@ -587,7 +680,8 @@
      progressive. Une harmonique discrete apporte de la chaleur sans durete. */
 
   function jouerNote(freqDebut, freqFin, duree, type, volume, delai) {
-    if (!audioCtx || audioCtx.state !== "running" || !gainMaitre || mouvementReduit) return;
+    if (!audioCtx || audioCtx.state !== "running" || !gainMaitre || mouvementReduit || !sonActif)
+      return;
 
     var t0 = audioCtx.currentTime + (delai || 0);
     var attaque = Math.min(0.05, duree * 0.35);
@@ -676,6 +770,39 @@
       });
     });
   });
+
+  /* Navigation interne : souffle court, plus discret que le clic. */
+
+  document.querySelectorAll('a[href^="#"]').forEach(function (el) {
+    el.addEventListener("click", function () {
+      jouerSon("navigation", 0.16, function () {
+        jouerNote(320, 520, 0.22, "sine", 0.022, 0);
+      });
+    });
+  });
+
+  /* Ouverture du menu et du panneau de preferences : timbre dedie. */
+
+  if (boutonMenu) {
+    boutonMenu.addEventListener("click", function () {
+      jouerSon("menu", 0.2, function () {
+        jouerNote(280, 460, 0.3, "sine", 0.024, 0);
+      });
+    });
+  }
+
+  /* Focus clavier : micro-bip, jamais au premier clic de souris. */
+
+  document.addEventListener(
+    "focusin",
+    function (e) {
+      if (!e.target.matches || !e.target.matches("a, button, [tabindex]")) return;
+      jouerSon("focus", 0.1, function () {
+        jouerNote(660, 700, 0.08, "sine", 0.012, 0);
+      });
+    },
+    { passive: true }
+  );
 
   /* ------------------------------------- Messages de defilement + transistors */
 
@@ -870,6 +997,10 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
+    /* La carte d'ombres ne change que lorsqu'un transistor bouge : on
+       ecrase le passe d'ombre au lieu de le recalculer a chaque image. */
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
 
@@ -1202,6 +1333,10 @@
     var couleurAllumee = new THREE.Color(0xeafff9);
     var tempsPrecedent = performance.now();
     var boucleActive = false;
+    var ombreSale = true;
+    var dernierRendu = 0;
+    /* Fond 3D discret : 30 images/s suffisent et liberent la carte graphique. */
+    var cadenceRendu = mouvementReduit ? 1000 / 24 : 1000 / 30;
 
     function animer(maintenant) {
       if (!boucleActive) return;
@@ -1209,11 +1344,11 @@
       var dt = Math.min((maintenant - tempsPrecedent) / 1000, 0.05);
       tempsPrecedent = maintenant;
 
-      var cibleRotY = sourisX * 0.045;
-      var cibleRotX = sourisY * 0.028;
+      var cibleRotY = mouvementReduit ? 0 : sourisX * 0.045;
+      var cibleRotX = mouvementReduit ? 0 : sourisY * 0.028;
       carte.rotation.y += (cibleRotY - carte.rotation.y) * Math.min(1, dt * 1.8);
       carte.rotation.x += (cibleRotX - carte.rotation.x) * Math.min(1, dt * 1.8);
-      carte.position.y = Math.sin(maintenant * 0.0009) * 0.06;
+      carte.position.y = mouvementReduit ? 0 : Math.sin(maintenant * 0.0009) * 0.06;
 
       var nbActifs = 0;
 
@@ -1241,6 +1376,8 @@
         t.matLed.emissiveIntensity = t.niveau * 2.1;
         t.lumiere.intensity = t.niveau * 2.8;
         matPistes[i].emissiveIntensity = t.niveau * 1.35;
+
+        if (byeVisible || etatsTransistors[i] || impulsions[i] > 0) ombreSale = true;
       }
 
       if (nbActifs > 0) {
@@ -1256,7 +1393,15 @@
         orbeSignal.visible = false;
       }
 
-      renderer.render(scene, camera);
+      if (maintenant - dernierRendu >= cadenceRendu) {
+        if (ombreSale) {
+          renderer.shadowMap.needsUpdate = true;
+          ombreSale = false;
+        }
+        renderer.render(scene, camera);
+        dernierRendu = maintenant;
+      }
+
       requestAnimationFrame(animer);
     }
 

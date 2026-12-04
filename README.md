@@ -8,9 +8,24 @@ Le projet a été peaufiné avec l’aide de son frère, développeur web et tes
 
 **Site officiel :** [ecole-riad.ma](https://www.ecole-riad.ma/)
 
+## Ce que contient le site
+
+- Vitrine statique en HTML / CSS / JavaScript, sans dépendance de build.
+- Quatre cycles : maternelle, primaire, collège, lycée.
+- Bilingue français / anglais, thème sombre / clair, sons d’interface activables — les trois préférences sont mémorisées dans le navigateur.
+- Scène 3D décorative en Three.js, rendue à 30 images/s avec carte d’ombres recalculée uniquement quand nécessaire.
+
+## Optimisations
+
+- Polices auto-hébergées (`fonts/`) : plus aucune requête vers Google Fonts, préchargement des deux WOFF2 critiques.
+- Images responsives (`images/variants/`) en WebP avec `srcset` et dimensions explicites pour éviter les décalages de mise en page.
+- Badges d’origine redimensionnés à 60 px (2× la taille d’affichage de 30 px) en PNG transparent et WebP sans perte.
+- Scène 3D : ombres statiques, rendu limité à 30 fps, boucle mise en pause quand l’onglet est masqué, chargement de Three.js via `modulepreload`.
+- Sons d’interface très légers (3 à 12 Ko) chargés à la demande.
+
 ## Crédits
 
-- **Sons d’interface :** fichiers MP3 issus de [Mixkit](https://mixkit.co/free-sound-effects/) (Mixkit License — attribution facultative), stockés dans `sounds/`.
-- **Icônes et badges :** SVG vectoriels dessinés pour le projet (`images/badge-*.svg`).
-- **Police de titres :** [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) et **Manrope** via Google Fonts.
-- **Scène 3D :** [Three.js](https://threejs.org/) (CDN jsDelivr).
+- **Sons d’interface :** fichiers MP3 issus de [Mixkit](https://mixkit.co/free-sound-effects/) ([Mixkit License](https://mixkit.co/license/) — usage gratuit, attribution facultative), stockés dans `sounds/` : `survol`, `clic`, `focus`, `navigation`, `menu`, `bascule`, `positif`, `erreur`.
+- **Badges :** illustrations d’origine fournies par l’école (`images/badge-*-transparent.png`), optimisées pour l’affichage web en 30 px.
+- **Polices :** [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) et [Manrope](https://fonts.google.com/specimen/Manrope), sous licence SIL Open Font License 1.1, auto-hébergées dans `fonts/`.
+- **Scène 3D :** [Three.js](https://threejs.org/) (CDN jsDelivr, repli unpkg).

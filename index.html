@@ -5,13 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Ecoles Riad — quatre cycles, de la maternelle au lycée, à Aïn Chock depuis 2006.">
 <meta name="theme-color" content="#000000">
-<title>Ecoles Riad — L'excellence académique</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ecoles Riad — Quatre cycles, de la maternelle au lycée">
+<meta property="og:description" content="Une école à Aïn Chock, de la maternelle au lycée, ouverte depuis 2006.">
+<meta property="og:image" content="images/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Ecoles Riad — Quatre cycles, de la maternelle au lycée</title>
 <link rel="icon" href="images/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Pixelify+Sans:wght@400&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/pixelify-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="images/variants/hero-960.webp" as="image" imagesrcset="images/variants/hero-640.webp 640w, images/variants/hero-960.webp 960w, images/variants/hero-1280.webp 1280w" imagesizes="(max-width: 700px) 100vw, 920px" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="fonts/polices.css">
 <link rel="stylesheet" href="style.css">
 <script>
 /* Applique le theme et la langue memorises avant le premier rendu */
@@ -29,6 +35,9 @@
 </head>
 <body>
 
+<!-- Acces rapide au contenu pour la navigation au clavier -->
+<a class="lien-evitement" href="#contenu" data-i18n="skipLink">Aller au contenu</a>
+
 <!-- Points fixes (grille statique) derrière la scène 3D -->
 <div class="points-fixes" aria-hidden="true"></div>
 
@@ -44,7 +53,7 @@
 
 <header class="barre">
   <div class="titre scramble" data-i18n="brand">Ecoles Riad</div>
-  <button class="bouton-menu" type="button" onclick="ouvrirMenu()" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+  <button class="bouton-menu" id="bouton-menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <line x1="4" y1="7" x2="20" y2="7"/>
       <line x1="4" y1="12" x2="20" y2="12"/>
@@ -59,7 +68,9 @@
   </nav>
 </header>
 
-<main class="hero" id="accueil">
+<main id="contenu" tabindex="-1">
+
+<div class="hero" id="accueil">
 
   <div class="hero-texte">
     <div class="levrer">
@@ -83,18 +94,17 @@
   </div>
 
   <div class="levrer hero-media">
-    <img class="hero-image tilt" src="images/hero.jpg" alt="Classe des Ecoles Riad" data-i18n-alt="heroAlt" fetchpriority="high" decoding="async">
+    <img class="hero-image tilt" src="images/hero.jpg" srcset="images/variants/hero-640.webp 640w, images/variants/hero-960.webp 960w, images/variants/hero-1280.webp 1280w" sizes="(max-width: 700px) 100vw, 920px" alt="Classe des Ecoles Riad" data-i18n-alt="heroAlt" width="1600" height="996" fetchpriority="high" decoding="async">
   </div>
 
-</main>
+</div>
 
 <section class="engagement" id="engagement">
   <div class="panneau tilt">
     <div class="panneau-contenu levrer">
-      <span class="eyebrow"><i aria-hidden="true"></i><span data-i18n="commitmentEyebrow">Notre mission</span></span>
       <h2 class="scramble" data-i18n="commitmentTitle">Excellence, exigence, humanité</h2>
       <p class="lead" data-i18n="commitmentOne">Former des élèves exigeants et bienveillants, capables de transformer leur environnement plutôt que de le subir.</p>
-      <p data-i18n="commitmentTwo">Pédagogie active, esprit critique, projets concrets : chaque cours cultive la curiosité, l'intelligence émotionnelle et l'autonomie. Un suivi personnalisé et des outils modernes rendent chaque apprentissage vivant, exigeant et interactif.</p>
+      <p data-i18n="commitmentTwo">Des cours actifs, des projets réels, le goût du dialogue : chaque élève travaille sa curiosité, son intelligence émotionnelle et son autonomie. Un suivi tout au long de l'année l'aide à avancer à son rythme.</p>
       <ul class="piliers" aria-label="Nos engagements" data-i18n-label="pillarsLabel">
         <li data-i18n="pillarOne">Exigence intellectuelle</li>
         <li data-i18n="pillarTwo">Esprit d'initiative</li>
@@ -106,6 +116,7 @@
 
 <section id="cycles" class="cycles">
   <h2 class="scramble" data-i18n="cyclesTitle">Nos cycles</h2>
+  <p class="cycles-intro" data-i18n="cyclesIntro">Quatre cycles, une même exigence : chaque élève avance à son rythme, accompagné par une équipe qui connaît son prénom.</p>
   <div class="cartes">
     <div class="levrer">
       <article class="carte">
@@ -117,8 +128,11 @@
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
           <div class="carte-media">
-            <img class="badge-carte" src="images/badge-etoile.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
-            <img src="images/maternelle.jpg" alt="Maternelle" data-i18n-alt="preschool" loading="lazy" decoding="async">
+            <picture>
+              <source srcset="images/badge-etoile.webp" type="image/webp">
+              <img class="badge-carte" src="images/badge-etoile.png" alt="" aria-hidden="true" width="30" height="30" loading="lazy" decoding="async">
+            </picture>
+            <img src="images/maternelle.jpg" srcset="images/variants/maternelle-640.webp 640w" sizes="(max-width: 700px) 90vw, 220px" alt="Maternelle" data-i18n-alt="preschool" width="900" height="1355" loading="lazy" decoding="async">
           </div>
           <h3 class="scramble" data-i18n="preschool">Maternelle</h3>
           <p class="ages scramble">3 — 6 ans</p>
@@ -136,8 +150,11 @@
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
           <div class="carte-media">
-            <img class="badge-carte" src="images/badge-planete.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
-            <img src="images/primaire.jpg" alt="Primaire" data-i18n-alt="primary" loading="lazy" decoding="async">
+            <picture>
+              <source srcset="images/badge-planete.webp" type="image/webp">
+              <img class="badge-carte" src="images/badge-planete.png" alt="" aria-hidden="true" width="30" height="30" loading="lazy" decoding="async">
+            </picture>
+            <img src="images/primaire.jpg" srcset="images/variants/primaire-640.webp 640w" sizes="(max-width: 700px) 90vw, 220px" alt="Primaire" data-i18n-alt="primary" width="900" height="600" loading="lazy" decoding="async">
           </div>
           <h3 class="scramble" data-i18n="primary">Primaire</h3>
           <p class="ages scramble">6 — 12 ans</p>
@@ -155,8 +172,11 @@
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
           <div class="carte-media">
-            <img class="badge-carte" src="images/badge-lune.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
-            <img src="images/college.jpg" alt="Collège" data-i18n-alt="middle" loading="lazy" decoding="async">
+            <picture>
+              <source srcset="images/badge-lune.webp" type="image/webp">
+              <img class="badge-carte" src="images/badge-lune.png" alt="" aria-hidden="true" width="30" height="30" loading="lazy" decoding="async">
+            </picture>
+            <img src="images/college.jpg" srcset="images/variants/college-640.webp 640w" sizes="(max-width: 700px) 90vw, 220px" alt="Collège" data-i18n-alt="middle" width="900" height="600" loading="lazy" decoding="async">
           </div>
           <h3 class="scramble" data-i18n="middle">Collège</h3>
           <p class="ages scramble">12 — 15 ans</p>
@@ -174,8 +194,11 @@
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
           <div class="carte-media">
-            <img class="badge-carte" src="images/badge-boussole.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
-            <img src="images/lycee.jpg" alt="Lycée" data-i18n-alt="high" loading="lazy" decoding="async">
+            <picture>
+              <source srcset="images/badge-boussole.webp" type="image/webp">
+              <img class="badge-carte" src="images/badge-boussole.png" alt="" aria-hidden="true" width="30" height="30" loading="lazy" decoding="async">
+            </picture>
+            <img src="images/lycee.jpg" srcset="images/variants/lycee-640.webp 640w" sizes="(max-width: 700px) 90vw, 220px" alt="Lycée" data-i18n-alt="high" width="900" height="600" loading="lazy" decoding="async">
           </div>
           <h3 class="scramble" data-i18n="high">Lycée</h3>
           <p class="ages scramble">15 — 18 ans</p>
@@ -186,9 +209,30 @@
   </div>
 </section>
 
+</main>
+
 <div class="espace-bas" aria-hidden="true"></div>
 
-<!-- Bouton flottant : thème et langue -->
+<footer class="pied">
+  <div class="pied-grille">
+    <div class="pied-bloc">
+      <p class="pied-marque">Ecoles Riad</p>
+      <p class="pied-ligne" data-i18n="footerAddress">Aïn Chock, Casablanca — depuis 2006</p>
+    </div>
+    <nav class="pied-nav" aria-label="Liens de pied de page" data-i18n-label="footerNavLabel">
+      <a href="#accueil" data-i18n="home">Accueil</a>
+      <a href="#engagement" data-i18n="engagement">Notre engagement</a>
+      <a href="#cycles" data-i18n="cycles">Nos cycles</a>
+      <a href="https://www.ecole-riad.ma/" target="_blank" rel="noopener" data-i18n="official">Site officiel</a>
+    </nav>
+    <div class="pied-bloc">
+      <p class="pied-ligne" data-i18n="footerReinscription">Réinscriptions 2026–2027 ouvertes</p>
+      <a class="pied-lien" href="https://www.ecole-riad.ma/" target="_blank" rel="noopener">ecole-riad.ma</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Bouton flottant : thème, langue et sons -->
 <div class="controle" id="controle">
   <button class="bouton-controle" id="controle-bouton" type="button" aria-expanded="false" aria-controls="controle-panneau" aria-haspopup="true" aria-label="Préférences d'affichage">
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -215,9 +259,20 @@
         <span class="segment-pouce" aria-hidden="true"></span>
       </div>
     </div>
+    <div class="controle-ligne">
+      <span class="controle-titre" data-i18n="soundLabel">Sons</span>
+      <div class="segment" id="segment-son" role="radiogroup" aria-label="Sons" data-i18n-label="soundLabel">
+        <button class="segment-option" type="button" role="radio" data-sound-option="on" aria-checked="true" data-i18n="soundOn">On</button>
+        <button class="segment-option" type="button" role="radio" data-sound-option="off" aria-checked="false" data-i18n="soundOff">Off</button>
+        <span class="segment-pouce" aria-hidden="true"></span>
+      </div>
+    </div>
   </div>
 </div>
 
-<script src="script.js"></script>
+<!-- Message lu par les lecteurs d'ecran lors des changements de langue -->
+<p class="annonce" id="annonce" role="status" aria-live="polite"></p>
+
+<script src="script.js" defer></script>
 </body>
 </html>
