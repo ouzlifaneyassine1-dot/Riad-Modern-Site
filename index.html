@@ -13,6 +13,19 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&family=Pixelify+Sans:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>
+/* Applique le theme et la langue memorises avant le premier rendu */
+(function () {
+  try {
+    var theme = window.localStorage.getItem("riad-theme");
+    var langue = window.localStorage.getItem("riad-langue");
+    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+    if (langue === "fr" || langue === "en") document.documentElement.lang = langue;
+  } catch (erreur) {
+    /* preferences indisponibles : le theme par defaut reste applique */
+  }
+})();
+</script>
 </head>
 <body>
 
@@ -43,16 +56,6 @@
     <a href="#engagement" data-i18n="engagement">Notre engagement</a>
     <a href="#cycles" data-i18n="cycles">Nos cycles</a>
     <a class="bouton" href="https://www.ecole-riad.ma/" target="_blank" rel="noopener"><span class="scramble" data-i18n="official">Site officiel</span></a>
-    <div class="preferences" role="group" aria-label="Préférences">
-      <button class="preference-switch" id="theme-toggle" type="button" role="switch" aria-checked="true" aria-label="Passer au thème clair">
-        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-        <span class="switch-label">Sombre</span>
-      </button>
-      <button class="preference-switch" id="language-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to English">
-        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-        <span class="switch-label">FR</span>
-      </button>
-    </div>
   </nav>
 </header>
 
@@ -70,7 +73,7 @@
     </div>
     <div class="levrer">
       <p class="temoignage tilt">
-        <span class="texte" data-i18n="quote">Chez les Ecoles Riad, on aime enseigner à notre façon.</span>
+        <span data-i18n="quote">Chez les Ecoles Riad, on aime enseigner à notre façon.</span>
         <span class="signature" data-i18n="signature">Un élève des Ecoles Riad</span>
       </p>
     </div>
@@ -86,10 +89,18 @@
 </main>
 
 <section class="engagement" id="engagement">
-  <div class="panneau levrer">
-    <h2 class="scramble" data-i18n="commitmentTitle">L'excellence académique au cœur de notre mission</h2>
-    <p data-i18n="commitmentOne">L'excellence académique est au cœur de notre mission éducative. Nous honorons chaque jour cet engagement afin de former des leaders visionnaires, compétents et consciencieux, prêts à s'intégrer pleinement dans la société et à contribuer activement à son progrès. Aux Ecoles Riad, nous favorisons une pédagogie active et innovante, axée sur la créativité, l'esprit critique et l'apprentissage interactif.</p>
-    <p data-i18n="commitmentTwo">L'efficacité de notre enseignement repose sur le respect des besoins de chaque apprenant et sur le développement de son intelligence émotionnelle, afin de favoriser son épanouissement et sa réussite : chaque élève bénéficie d'un suivi personnalisé pour révéler pleinement son potentiel. Grâce à des outils modernes, des supports divers et des projets éducatifs motivants et interactifs, l'apprentissage stimule la créativité, la curiosité et l'implication de chacun.</p>
+  <div class="panneau tilt">
+    <div class="panneau-contenu levrer">
+      <span class="eyebrow"><i aria-hidden="true"></i><span data-i18n="commitmentEyebrow">Notre mission</span></span>
+      <h2 class="scramble" data-i18n="commitmentTitle">Excellence, exigence, humanité</h2>
+      <p class="lead" data-i18n="commitmentOne">Former des élèves exigeants et bienveillants, capables de transformer leur environnement plutôt que de le subir.</p>
+      <p data-i18n="commitmentTwo">Pédagogie active, esprit critique, projets concrets : chaque cours cultive la curiosité, l'intelligence émotionnelle et l'autonomie. Un suivi personnalisé et des outils modernes rendent chaque apprentissage vivant, exigeant et interactif.</p>
+      <ul class="piliers" aria-label="Nos engagements" data-i18n-label="pillarsLabel">
+        <li data-i18n="pillarOne">Exigence intellectuelle</li>
+        <li data-i18n="pillarTwo">Esprit d'initiative</li>
+        <li data-i18n="pillarThree">Humanité et respect</li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -105,8 +116,10 @@
         <span class="boite-couche c2" aria-hidden="true"></span>
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
-          <img class="badge-carte" src="images/badge-etoile-transparent.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
-          <img src="images/maternelle.jpg" alt="Maternelle" data-i18n-alt="preschool" loading="lazy" decoding="async">
+          <div class="carte-media">
+            <img class="badge-carte" src="images/badge-etoile.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+            <img src="images/maternelle.jpg" alt="Maternelle" data-i18n-alt="preschool" loading="lazy" decoding="async">
+          </div>
           <h3 class="scramble" data-i18n="preschool">Maternelle</h3>
           <p class="ages scramble">3 — 6 ans</p>
           <p data-i18n="preschoolText">Tout commence ici : curiosité, épanouissement et premiers pas vers l'autonomie.</p>
@@ -122,8 +135,10 @@
         <span class="boite-couche c2" aria-hidden="true"></span>
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
-          <img class="badge-carte" src="images/badge-planete-transparent.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
-          <img src="images/primaire.jpg" alt="Primaire" data-i18n-alt="primary" loading="lazy" decoding="async">
+          <div class="carte-media">
+            <img class="badge-carte" src="images/badge-planete.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+            <img src="images/primaire.jpg" alt="Primaire" data-i18n-alt="primary" loading="lazy" decoding="async">
+          </div>
           <h3 class="scramble" data-i18n="primary">Primaire</h3>
           <p class="ages scramble">6 — 12 ans</p>
           <p data-i18n="primaryText">Découvrir, expérimenter, construire : les fondations du savoir et de l'imagination.</p>
@@ -139,8 +154,10 @@
         <span class="boite-couche c2" aria-hidden="true"></span>
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
-          <img class="badge-carte" src="images/badge-lune-transparent.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
-          <img src="images/college.jpg" alt="Collège" data-i18n-alt="middle" loading="lazy" decoding="async">
+          <div class="carte-media">
+            <img class="badge-carte" src="images/badge-lune.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+            <img src="images/college.jpg" alt="Collège" data-i18n-alt="middle" loading="lazy" decoding="async">
+          </div>
           <h3 class="scramble" data-i18n="middle">Collège</h3>
           <p class="ages scramble">12 — 15 ans</p>
           <p data-i18n="middleText">Réfléchir, apprendre, se construire : l'amorce d'un chemin vers la responsabilité.</p>
@@ -156,8 +173,10 @@
         <span class="boite-couche c2" aria-hidden="true"></span>
         <span class="boite-couche c1" aria-hidden="true"></span>
         <div class="carte-avant">
-          <img class="badge-carte" src="images/badge-boussole-transparent.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
-          <img src="images/lycee.jpg" alt="Lycée" data-i18n-alt="high" loading="lazy" decoding="async">
+          <div class="carte-media">
+            <img class="badge-carte" src="images/badge-boussole.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+            <img src="images/lycee.jpg" alt="Lycée" data-i18n-alt="high" loading="lazy" decoding="async">
+          </div>
           <h3 class="scramble" data-i18n="high">Lycée</h3>
           <p class="ages scramble">15 — 18 ans</p>
           <p data-i18n="highText">Apprendre, argumenter, s'engager : le début d'un avenir prometteur.</p>
@@ -168,6 +187,36 @@
 </section>
 
 <div class="espace-bas" aria-hidden="true"></div>
+
+<!-- Bouton flottant : thème et langue -->
+<div class="controle" id="controle">
+  <button class="bouton-controle" id="controle-bouton" type="button" aria-expanded="false" aria-controls="controle-panneau" aria-haspopup="true" aria-label="Préférences d'affichage">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <line x1="4" y1="8" x2="20" y2="8"/>
+      <circle cx="9" cy="8" r="2.3"/>
+      <line x1="4" y1="16" x2="20" y2="16"/>
+      <circle cx="15" cy="16" r="2.3"/>
+    </svg>
+  </button>
+  <div class="controle-panneau" id="controle-panneau" role="group" aria-label="Préférences d'affichage" data-i18n-label="preferences">
+    <div class="controle-ligne">
+      <span class="controle-titre" data-i18n="themeLabel">Thème</span>
+      <div class="segment" id="segment-theme" role="radiogroup" aria-label="Thème" data-i18n-label="themeLabel">
+        <button class="segment-option" type="button" role="radio" data-theme-option="dark" aria-checked="true" data-i18n="themeSombre">Sombre</button>
+        <button class="segment-option" type="button" role="radio" data-theme-option="light" aria-checked="false" data-i18n="themeClair">Clair</button>
+        <span class="segment-pouce" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="controle-ligne">
+      <span class="controle-titre" data-i18n="languageLabel">Langue</span>
+      <div class="segment" id="segment-langue" role="radiogroup" aria-label="Langue" data-i18n-label="languageLabel">
+        <button class="segment-option" type="button" role="radio" data-lang-option="fr" aria-checked="true">FR</button>
+        <button class="segment-option" type="button" role="radio" data-lang-option="en" aria-checked="false">EN</button>
+        <span class="segment-pouce" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script src="script.js"></script>
 </body>

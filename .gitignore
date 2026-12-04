@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# Scripts de chantier locaux
+_*.js
+_*.ps1
+
+# Dossiers de synchronisation de l'outil
+weppy-project-sync/

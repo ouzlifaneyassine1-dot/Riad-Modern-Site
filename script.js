@@ -32,14 +32,30 @@
 
     el.addEventListener("pointerenter", mesurer);
 
+    var tiltEnAttente = false;
+    var tiltX = 0;
+    var tiltY = 0;
+
     el.addEventListener("pointermove", function (e) {
       if (!rect) mesurer();
-      var x = (e.clientX - rect.left) / rect.width;
-      var y = (e.clientY - rect.top) / rect.height;
-      el.style.setProperty("--rx", ((0.5 - y) * 11).toFixed(2) + "deg");
-      el.style.setProperty("--ry", ((x - 0.5) * 11).toFixed(2) + "deg");
-      el.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
-      el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+
+      tiltX = e.clientX;
+      tiltY = e.clientY;
+
+      if (tiltEnAttente) return;
+      tiltEnAttente = true;
+
+      requestAnimationFrame(function () {
+        tiltEnAttente = false;
+
+        var x = (tiltX - rect.left) / rect.width;
+        var y = (tiltY - rect.top) / rect.height;
+
+        el.style.setProperty("--rx", ((0.5 - y) * 11).toFixed(2) + "deg");
+        el.style.setProperty("--ry", ((x - 0.5) * 11).toFixed(2) + "deg");
+        el.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+        el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+      });
     });
 
     el.addEventListener("pointerleave", function () {
@@ -66,7 +82,14 @@
   /* ------------------------------------------------ Effet de frappe (code) */
 
   var CARACTERES = "!<>-_\\/[]{}—=+*^?#01";
-  var mouvementReduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var mediaMouvement = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var mouvementReduit = mediaMouvement.matches;
+
+  if (mediaMouvement.addEventListener) {
+    mediaMouvement.addEventListener("change", function (e) {
+      mouvementReduit = e.matches;
+    });
+  }
 
   function scrambler(el, nouveauTexte, depuisVide) {
     var cible = nouveauTexte !== undefined ? nouveauTexte : el.dataset.texte || el.textContent;
@@ -148,11 +171,16 @@
         "Quatre cycles, de la maternelle au lycée, à Aïn Chock depuis 2006. Les réinscriptions pour 2026–2027 sont ouvertes.",
       quote: "Chez les Ecoles Riad, on aime enseigner à notre façon.",
       signature: "Un élève des Ecoles Riad",
-      commitmentTitle: "L'excellence académique au cœur de notre mission",
+      commitmentEyebrow: "Notre mission",
+      commitmentTitle: "Excellence, exigence, humanité",
       commitmentOne:
-        "L'excellence académique est au cœur de notre mission éducative. Nous honorons chaque jour cet engagement afin de former des leaders visionnaires, compétents et consciencieux, prêts à s'intégrer pleinement dans la société et à contribuer activement à son progrès. Aux Ecoles Riad, nous favorisons une pédagogie active et innovante, axée sur la créativité, l'esprit critique et l'apprentissage interactif.",
+        "Former des élèves exigeants et bienveillants, capables de transformer leur environnement plutôt que de le subir.",
       commitmentTwo:
-        "L'efficacité de notre enseignement repose sur le respect des besoins de chaque apprenant et sur le développement de son intelligence émotionnelle, afin de favoriser son épanouissement et sa réussite : chaque élève bénéficie d'un suivi personnalisé pour révéler pleinement son potentiel. Grâce à des outils modernes, des supports divers et des projets éducatifs motivants et interactifs, l'apprentissage stimule la créativité, la curiosité et l'implication de chacun.",
+        "Pédagogie active, esprit critique, projets concrets : chaque cours cultive la curiosité, l'intelligence émotionnelle et l'autonomie. Un suivi personnalisé et des outils modernes rendent chaque apprentissage vivant, exigeant et interactif.",
+      pillarOne: "Exigence intellectuelle",
+      pillarTwo: "Esprit d'initiative",
+      pillarThree: "Humanité et respect",
+      pillarsLabel: "Nos engagements",
       cyclesTitle: "Nos cycles",
       preschool: "Maternelle",
       preschoolText: "Tout commence ici : curiosité, épanouissement et premiers pas vers l'autonomie.",
@@ -165,7 +193,10 @@
       heroAlt: "Classe des Ecoles Riad",
       themeSombre: "Sombre",
       themeClair: "Clair",
-      preferences: "Préférences",
+      themeLabel: "Thème",
+      languageLabel: "Langue",
+      preferences: "Préférences d'affichage",
+      displayPrefs: "Affichage",
       menu: "Ouvrir le menu",
       navigation: "Navigation principale",
       docTitle: "Ecoles Riad — L'excellence académique"
@@ -182,11 +213,16 @@
         "Four school stages, from preschool to high school, in Aïn Chock since 2006. Enrollment for 2026–2027 is open.",
       quote: "At Ecoles Riad, we love teaching in our own way.",
       signature: "An Ecoles Riad student",
-      commitmentTitle: "Academic excellence at the heart of our mission",
+      commitmentEyebrow: "Our mission",
+      commitmentTitle: "Excellence, rigour, humanity",
       commitmentOne:
-        "Academic excellence lies at the heart of our educational mission. We honor this commitment every day by shaping visionary, competent and conscientious leaders, ready to integrate fully into society and to contribute actively to its progress. At Ecoles Riad, we favor active and innovative teaching, built on creativity, critical thinking and interactive learning.",
+        "Shaping demanding and kind students who transform their environment instead of merely accepting it.",
       commitmentTwo:
-        "The effectiveness of our teaching rests on respecting each learner's needs and on developing their emotional intelligence, so that every student can flourish and succeed: each one benefits from personalized guidance that reveals their full potential. Through modern tools, varied materials and stimulating, interactive educational projects, learning sparks creativity, curiosity and commitment.",
+        "Active teaching, critical thinking and hands-on projects: every lesson grows curiosity, emotional intelligence and independence. Personal guidance and modern tools keep learning alive, demanding and interactive.",
+      pillarOne: "Intellectual rigour",
+      pillarTwo: "Initiative",
+      pillarThree: "Humanity and respect",
+      pillarsLabel: "Our commitments",
       cyclesTitle: "Our programs",
       preschool: "Preschool",
       preschoolText: "Everything starts here: curiosity, flourishing and the first steps towards independence.",
@@ -199,7 +235,10 @@
       heroAlt: "A classroom at Ecoles Riad",
       themeSombre: "Dark",
       themeClair: "Light",
-      preferences: "Preferences",
+      themeLabel: "Theme",
+      languageLabel: "Language",
+      preferences: "Display preferences",
+      displayPrefs: "Display",
       menu: "Open the menu",
       navigation: "Main navigation",
       docTitle: "Ecoles Riad — Academic excellence"
@@ -224,37 +263,56 @@
 
   var langueActive = lirePreference("riad-langue", "fr") === "en" ? "en" : "fr";
   var themeActif = lirePreference("riad-theme", "dark") === "light" ? "light" : "dark";
-  var boutonTheme = document.getElementById("theme-toggle");
-  var boutonLangue = document.getElementById("language-toggle");
+  var segmentTheme = document.getElementById("segment-theme");
+  var segmentLangue = document.getElementById("segment-langue");
+  var controle = document.getElementById("controle");
+  var controleBouton = document.getElementById("controle-bouton");
+  var controlePanneau = document.getElementById("controle-panneau");
   var metaTheme = document.querySelector('meta[name="theme-color"]');
   var scene3d = null;
 
+  /* Curseur du segment : largeur et decalage calcules depuis l'option active */
+
+  function positionnerPouce(segment, valeur, attribut) {
+    if (!segment) return;
+
+    var option = segment.querySelector("[" + attribut + '="' + valeur + '"]');
+    if (!option) return;
+
+    segment.style.setProperty("--pouce-largeur", option.offsetWidth + "px");
+    segment.style.setProperty("--pouce-decalage", option.offsetLeft + "px");
+  }
+
+  function positionnerPouces() {
+    positionnerPouce(segmentTheme, themeActif, "data-theme-option");
+    positionnerPouce(segmentLangue, langueActive, "data-lang-option");
+  }
+
   function mettreAJourCommandes() {
-    var sombre = themeActif === "dark";
     var t = textes[langueActive];
+    var nav = document.querySelector("nav");
 
-    boutonTheme.setAttribute("aria-checked", String(sombre));
-    boutonTheme.setAttribute(
-      "aria-label",
-      langueActive === "fr"
-        ? sombre
-          ? "Passer au thème clair"
-          : "Passer au thème sombre"
-        : sombre
-          ? "Switch to the light theme"
-          : "Switch to the dark theme"
-    );
-    boutonTheme.querySelector(".switch-label").textContent = sombre ? t.themeSombre : t.themeClair;
+    if (segmentTheme) {
+      segmentTheme.querySelectorAll("[data-theme-option]").forEach(function (el) {
+        el.setAttribute("aria-checked", String(el.dataset.themeOption === themeActif));
+      });
+      positionnerPouce(segmentTheme, themeActif, "data-theme-option");
+    }
 
-    boutonLangue.setAttribute("aria-checked", String(langueActive === "en"));
-    boutonLangue.setAttribute(
-      "aria-label",
-      langueActive === "fr" ? "Switch to English" : "Passer en français"
-    );
-    boutonLangue.querySelector(".switch-label").textContent = langueActive.toUpperCase();
+    if (segmentLangue) {
+      segmentLangue.querySelectorAll("[data-lang-option]").forEach(function (el) {
+        el.setAttribute("aria-checked", String(el.dataset.langOption === langueActive));
+      });
+      positionnerPouce(segmentLangue, langueActive, "data-lang-option");
+    }
 
-    document.querySelector(".preferences").setAttribute("aria-label", t.preferences);
-    document.querySelector("nav").setAttribute("aria-label", t.navigation);
+    if (controlePanneau) controlePanneau.setAttribute("aria-label", t.preferences);
+    if (controleBouton) {
+      controleBouton.setAttribute("aria-label", t.preferences);
+      controleBouton.setAttribute("aria-expanded", String(controle && controle.classList.contains("ouvert")));
+    }
+
+    if (nav) nav.setAttribute("aria-label", t.navigation);
     if (boutonMenu) boutonMenu.setAttribute("aria-label", t.menu);
   }
 
@@ -280,6 +338,11 @@
       if (texte !== undefined) element.alt = texte;
     });
 
+    document.querySelectorAll("[data-i18n-label]").forEach(function (element) {
+      var texte = textes[langue][element.dataset.i18nLabel];
+      if (texte !== undefined) element.setAttribute("aria-label", texte);
+    });
+
     document.title = textes[langue].docTitle;
     mettreAJourCommandes();
     ecrirePreference("riad-langue", langue);
@@ -294,13 +357,63 @@
     ecrirePreference("riad-theme", theme);
   }
 
-  boutonTheme.addEventListener("click", function () {
-    appliquerTheme(themeActif === "dark" ? "light" : "dark");
-  });
+  if (segmentTheme) {
+    segmentTheme.addEventListener("click", function (e) {
+      var option = e.target.closest("[data-theme-option]");
+      if (!option || option.dataset.themeOption === themeActif) return;
+      activerAudio();
+      appliquerTheme(option.dataset.themeOption);
+      jouerSon("bascule", 0.3);
+    });
+  }
 
-  boutonLangue.addEventListener("click", function () {
-    appliquerLangue(langueActive === "fr" ? "en" : "fr", true);
-  });
+  if (segmentLangue) {
+    segmentLangue.addEventListener("click", function (e) {
+      var option = e.target.closest("[data-lang-option]");
+      if (!option || option.dataset.langOption === langueActive) return;
+      activerAudio();
+      appliquerLangue(option.dataset.langOption, true);
+      jouerSon("bascule", 0.3);
+    });
+  }
+
+  /* Bouton flottant : ouvre le panneau de preferences, ferme au clic exterieur */
+
+  if (controle && controleBouton) {
+    controleBouton.addEventListener("click", function () {
+      var ouvert = controle.classList.toggle("ouvert");
+      controleBouton.setAttribute("aria-expanded", String(ouvert));
+
+      if (!ouvert) return;
+
+      requestAnimationFrame(function () {
+        positionnerPouces();
+
+        var premiere = controlePanneau ? controlePanneau.querySelector(".segment-option") : null;
+        if (premiere) premiere.focus();
+      });
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!controle.classList.contains("ouvert") || controle.contains(e.target)) return;
+      controle.classList.remove("ouvert");
+      controleBouton.setAttribute("aria-expanded", "false");
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !controle.classList.contains("ouvert")) return;
+      controle.classList.remove("ouvert");
+      controleBouton.setAttribute("aria-expanded", "false");
+      controleBouton.focus();
+    });
+  }
+
+  window.addEventListener("resize", positionnerPouces, { passive: true });
+  window.addEventListener("load", positionnerPouces);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(positionnerPouces);
+  }
 
   appliquerTheme(themeActif);
   appliquerLangue(langueActive, false);
@@ -315,36 +428,57 @@
     scrambler(el, el.dataset.texte, false);
   });
 
-  var observateur = new IntersectionObserver(
-    function (entrees) {
-      entrees.forEach(function (entree) {
-        if (!entree.isIntersecting) return;
+  var elementsReveles = document.querySelectorAll(".levrer, .cycles h2");
 
-        entree.target.classList.add("vu");
+  if (!("IntersectionObserver" in window)) {
+    /* Sans observateur, tout le contenu est affiche immediatement. */
+    elementsReveles.forEach(function (el) {
+      el.classList.add("vu");
+    });
+  } else {
+    var observateur = new IntersectionObserver(
+      function (entrees) {
+        entrees.forEach(function (entree) {
+          if (!entree.isIntersecting) return;
 
-        if (entree.target.classList.contains("scramble")) {
-          scrambler(entree.target, entree.target.dataset.texte, false);
-        } else {
-          entree.target.querySelectorAll(".scramble").forEach(function (el) {
-            scrambler(el, el.dataset.texte, false);
-          });
-        }
+          entree.target.classList.add("vu");
 
-        observateur.unobserve(entree.target);
-      });
-    },
-    { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
-  );
+          if (entree.target.classList.contains("scramble")) {
+            scrambler(entree.target, entree.target.dataset.texte, false);
+          } else {
+            entree.target.querySelectorAll(".scramble").forEach(function (el) {
+              scrambler(el, el.dataset.texte, false);
+            });
+          }
 
-  document.querySelectorAll(".levrer, .cycles h2").forEach(function (el) {
-    observateur.observe(el);
-  });
+          observateur.unobserve(entree.target);
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
+    );
 
-  /* ------------------------------------------- Sons doux et enveloppes fines */
+    elementsReveles.forEach(function (el) {
+      observateur.observe(el);
+    });
+  }
+
+  /* ---------------------------------- Sons : fichiers libres + repli synthetique */
+  /* Les sons proviennent de Mixkit (licence Mixkit, attribution facultative) :
+     survol, clic, bascule de theme et signal positif. Si un fichier ne peut
+     pas etre decode, le synthétiseur prend le relais. */
 
   var audioCtx = null;
   var gainMaitre = null;
   var dernierSonHover = 0;
+  var tamponsSon = {};
+  var sonsPrecharges = false;
+
+  var CHEMINS_SONS = {
+    survol: "sounds/clic-doux.mp3",
+    clic: "sounds/clic-interface.mp3",
+    bascule: "sounds/bascule.mp3",
+    positif: "sounds/positif.mp3"
+  };
 
   function activerAudio() {
     if (!audioCtx) {
@@ -353,23 +487,101 @@
 
       audioCtx = new Ctx();
       gainMaitre = audioCtx.createGain();
-      gainMaitre.gain.value = 0.55;
-
-      var filtreMaitre = audioCtx.createBiquadFilter();
-      filtreMaitre.type = "lowpass";
-      filtreMaitre.frequency.value = 2400;
-      filtreMaitre.Q.value = 0.4;
-
-      gainMaitre.connect(filtreMaitre);
-      filtreMaitre.connect(audioCtx.destination);
+      gainMaitre.gain.value = 0.5;
+      gainMaitre.connect(audioCtx.destination);
     }
 
     if (audioCtx.state === "suspended") audioCtx.resume();
+    prechargerSons();
   }
 
-  ["pointerdown", "keydown", "touchstart", "click"].forEach(function (ev) {
+  function chargerSon(cle) {
+    var chemin = CHEMINS_SONS[cle];
+    if (!chemin || !audioCtx) return Promise.resolve(null);
+
+    if (!Object.prototype.hasOwnProperty.call(tamponsSon, cle)) {
+      tamponsSon[cle] = fetch(chemin)
+        .then(function (rep) {
+          if (!rep.ok) throw new Error("fichier son indisponible");
+          return rep.arrayBuffer();
+        })
+        .then(function (donnees) {
+          return audioCtx.decodeAudioData(donnees);
+        })
+        .catch(function () {
+          return null;
+        });
+    }
+
+    return tamponsSon[cle];
+  }
+
+  function prechargerSons() {
+    if (sonsPrecharges) return;
+    sonsPrecharges = true;
+
+    var lancer = function () {
+      Object.keys(CHEMINS_SONS).forEach(function (cle) {
+        chargerSon(cle);
+      });
+    };
+
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(lancer, { timeout: 3000 });
+    } else {
+      window.setTimeout(lancer, 1200);
+    }
+  }
+
+  function jouerSon(cle, volume, repli) {
+    if (!audioCtx) return;
+
+    var diffuser = function () {
+      Promise.resolve(chargerSon(cle)).then(function (tampon) {
+        if (tampon) {
+          var source = audioCtx.createBufferSource();
+          var gain = audioCtx.createGain();
+          source.buffer = tampon;
+          gain.gain.value = volume === undefined ? 0.25 : volume;
+          source.connect(gain);
+          gain.connect(gainMaitre);
+          source.start(audioCtx.currentTime);
+          return;
+        }
+
+        if (repli) repli();
+      });
+    };
+
+    if (audioCtx.state === "suspended") {
+      audioCtx
+        .resume()
+        .then(diffuser)
+        .catch(function () {
+          /* contexte bloque : aucun son */
+        });
+      return;
+    }
+
+    if (audioCtx.state !== "running") return;
+    diffuser();
+  }
+
+  ["pointerdown", "touchstart", "click"].forEach(function (ev) {
     window.addEventListener(ev, activerAudio, { passive: true });
   });
+
+  /* Le clavier active l'audio, mais pas la simple navigation au Tab :
+     on evite de telecharger les sons pour un simple changement de focus. */
+
+  document.addEventListener(
+    "keydown",
+    function (e) {
+      if (e.key === "Tab" || e.key === "Shift") return;
+      activerAudio();
+    },
+    { passive: true }
+  );
 
   /* Enveloppe douce : attaque progressive, corps qui decroche, extinction
      progressive. Une harmonique discrete apporte de la chaleur sans durete. */
@@ -400,7 +612,7 @@
     }
 
     filtre.type = "lowpass";
-    filtre.frequency.setValueAtTime(Math.min(2200, freqDebut * 6), t0);
+    filtre.frequency.setValueAtTime(Math.min(3200, freqDebut * 6), t0);
     filtre.Q.value = 0.7;
 
     gain.gain.setValueAtTime(0.0001, t0);
@@ -425,7 +637,9 @@
     var notesOff = [261.63, 293.66, 329.63, 392.0];
 
     if (actif) {
-      jouerNote(notesOn[index], notesOn[index] * 1.015, 0.45, "sine", 0.036, 0);
+      jouerSon("positif", 0.2, function () {
+        jouerNote(notesOn[index], notesOn[index] * 1.015, 0.45, "sine", 0.036, 0);
+      });
     } else {
       jouerNote(notesOff[index], notesOff[index] * 0.94, 0.22, "sine", 0.015, 0);
     }
@@ -433,27 +647,33 @@
 
   function sonMessage(type) {
     if (type === "hello") {
-      jouerNote(493.88, 523.25, 0.42, "sine", 0.034, 0);
-      jouerNote(659.25, 659.25, 0.58, "sine", 0.036, 0.09);
+      jouerSon("positif", 0.22, function () {
+        jouerNote(493.88, 523.25, 0.42, "sine", 0.034, 0);
+        jouerNote(659.25, 659.25, 0.58, "sine", 0.036, 0.09);
+      });
     } else if (type === "bye") {
       jouerNote(659.25, 659.25, 0.45, "sine", 0.034, 0);
       jouerNote(493.88, 493.88, 0.65, "sine", 0.036, 0.11);
     }
   }
 
-  document.querySelectorAll(".carte, .bouton, nav a, .preference-switch").forEach(function (el) {
+  document.querySelectorAll(".carte, .bouton, nav a, .segment-option, .piliers li").forEach(function (el) {
     el.addEventListener("pointerenter", function () {
       var maintenant = performance.now();
       if (maintenant - dernierSonHover < 120) return;
       dernierSonHover = maintenant;
-      jouerNote(540, 620, 0.11, "sine", 0.015, 0);
+      jouerSon("survol", 0.09, function () {
+        jouerNote(540, 620, 0.11, "sine", 0.015, 0);
+      });
     });
   });
 
-  document.querySelectorAll(".bouton, .bouton-menu, nav a, .preference-switch").forEach(function (el) {
+  document.querySelectorAll(".bouton, .bouton-menu, nav a, .segment-option, .bouton-controle").forEach(function (el) {
     el.addEventListener("click", function () {
       activerAudio();
-      jouerNote(420, 560, 0.14, "triangle", 0.028, 0);
+      jouerSon("clic", 0.24, function () {
+        jouerNote(420, 560, 0.14, "triangle", 0.028, 0);
+      });
     });
   });
 
@@ -487,6 +707,7 @@
   );
 
   function afficherHello() {
+    if (!messageFond) return;
     helloVu = true;
     tempsHello = performance.now();
     byeVisible = false;
@@ -496,6 +717,7 @@
   }
 
   function afficherBye() {
+    if (!messageFond) return;
     var choix = Math.random() < 0.5 ? "Bye :)" : "Bye ^^";
     byeVisible = true;
     messageFond.classList.add("visible");
@@ -504,7 +726,7 @@
   }
 
   function majEtatScroll() {
-    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var max = hauteurPage - window.innerHeight;
     var p = max > 0 ? window.scrollY / max : 0;
 
     for (var i = 0; i < 4; i++) {
@@ -532,8 +754,10 @@
         }
         helloVu = false;
         byeVisible = false;
-        messageFond.classList.remove("visible");
-        scrambler(messageFond, "", false);
+        if (messageFond) {
+          messageFond.classList.remove("visible");
+          scrambler(messageFond, "", false);
+        }
       }
       return;
     }
@@ -577,6 +801,16 @@
   }
 
   var scrollEnAttente = false;
+  var hauteurPage = 0;
+
+  function mesurerPage() {
+    hauteurPage = document.documentElement.scrollHeight;
+  }
+
+  window.addEventListener("resize", mesurerPage, { passive: true });
+  window.addEventListener("load", mesurerPage);
+  document.addEventListener("visibilitychange", mesurerPage);
+  mesurerPage();
 
   window.addEventListener(
     "scroll",
@@ -617,11 +851,21 @@
     if (!THREE) return;
 
     var canvas = document.getElementById("scene-3d");
-    var renderer = new THREE.WebGLRenderer({
-      canvas: canvas,
-      alpha: true,
-      antialias: window.devicePixelRatio <= 1.5
-    });
+    if (!canvas) return;
+
+    var renderer;
+
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        alpha: true,
+        antialias: window.devicePixelRatio <= 1.5
+      });
+    } catch (erreur) {
+      console.warn("WebGL indisponible : la scene 3D est desactivee.", erreur);
+      canvas.style.display = "none";
+      return;
+    }
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.shadowMap.enabled = true;
@@ -1052,5 +1296,7 @@
     scene3d = { appliquerTheme: appliquerTheme3D };
     appliquerTheme3D(themeActif);
     demarrerBoucle();
+  }).catch(function (erreur) {
+    console.warn("Scene 3D indisponible :", erreur);
   });
 })();

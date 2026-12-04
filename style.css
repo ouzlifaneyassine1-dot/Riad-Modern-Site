@@ -11,14 +11,14 @@
   --bg: #000000;
   --bg-doux: #080a09;
   --texte: #f3f4f3;
-  --texte-doux: rgba(243, 244, 243, 0.74);
-  --texte-faible: rgba(243, 244, 243, 0.48);
+  --texte-doux: rgba(243, 244, 243, 0.78);
+  --texte-faible: rgba(243, 244, 243, 0.66);
   --trait: rgba(255, 255, 255, 0.13);
   --trait-fort: rgba(255, 255, 255, 0.26);
   --accent: #6fe7c2;
   --accent-doux: rgba(111, 231, 194, 0.14);
-  --verre: linear-gradient(140deg, rgba(17, 40, 35, 0.76), rgba(5, 12, 14, 0.82));
-  --verre-panneau: linear-gradient(145deg, rgba(21, 47, 42, 0.9), rgba(6, 16, 18, 0.94));
+  --verre: rgba(0, 0, 0, 0.4);
+  --verre-panneau: rgba(0, 0, 0, 0.4);
   --bouton-fond: #f3f4f3;
   --bouton-texte: #070b0a;
   --points: rgba(255, 255, 255, 0.52);
@@ -31,14 +31,14 @@ html[data-theme="light"] {
   --bg: #f1f3f2;
   --bg-doux: #e6eae8;
   --texte: #0c100f;
-  --texte-doux: rgba(12, 16, 15, 0.72);
-  --texte-faible: rgba(12, 16, 15, 0.5);
+  --texte-doux: rgba(12, 16, 15, 0.78);
+  --texte-faible: rgba(12, 16, 15, 0.64);
   --trait: rgba(9, 24, 21, 0.13);
   --trait-fort: rgba(9, 24, 21, 0.26);
   --accent: #0e8d6d;
   --accent-doux: rgba(14, 141, 109, 0.12);
-  --verre: linear-gradient(140deg, rgba(255, 255, 255, 0.82), rgba(230, 239, 236, 0.76));
-  --verre-panneau: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(231, 240, 237, 0.9));
+  --verre: rgba(0, 0, 0, 0.18);
+  --verre-panneau: rgba(0, 0, 0, 0.16);
   --bouton-fond: #0c100f;
   --bouton-texte: #f3f4f3;
   --points: rgba(0, 0, 0, 0.26);
@@ -102,8 +102,8 @@ body {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background-image: radial-gradient(circle at 50% 50%, var(--points) 0 2.4px, transparent 2.7px);
-  background-size: 20px 20px;
+  background-image: radial-gradient(circle at 50% 50%, var(--points) 0 0.85px, transparent 1px);
+  background-size: 7.2px 7.2px;
   background-position: 0 0;
 }
 
@@ -190,8 +190,7 @@ body {
 
 .barre,
 .temoignage,
-.carte-avant,
-.panneau {
+.carte-avant {
   position: relative;
   border: 1px solid var(--trait);
   background: var(--verre);
@@ -200,9 +199,7 @@ body {
 
 @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
   .barre,
-  .temoignage,
-  .carte-avant,
-  .panneau {
+  .temoignage {
     -webkit-backdrop-filter: blur(12px) saturate(135%);
     backdrop-filter: blur(12px) saturate(135%);
   }
@@ -322,75 +319,164 @@ nav a.bouton {
   transform: translateY(0) scale(0.97);
 }
 
-/* Interrupteurs de préférences (thème + langue) */
+/* Un bouton incline garde sa rotation 3D au survol et a l'appui */
 
-.preferences {
+.bouton.tilt:hover {
+  transform: perspective(760px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px);
+}
+
+.bouton.tilt:active {
+  transform: perspective(760px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(0) scale(0.97);
+}
+
+/* ------------------------------------------------ Bouton flottant de preferences */
+
+.controle {
+  position: fixed;
+  right: clamp(16px, 3vw, 28px);
+  bottom: clamp(16px, 3vw, 28px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.controle-panneau {
+  width: min(272px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--trait);
+  border-radius: 20px;
+  background: var(--verre-panneau);
+  box-shadow: var(--ombre);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.94);
+  transform-origin: bottom right;
+  transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.42s;
+}
+
+.controle.ouvert .controle-panneau {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+@supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+  .controle-panneau {
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+}
+
+.controle-ligne {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-left: 16px;
-  padding-left: 14px;
-  border-left: 1px solid var(--trait);
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.preference-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 10px 5px 6px;
-  font-family: "Manrope", Arial, sans-serif;
-  font-size: 11px;
+.controle-ligne + .controle-ligne {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--trait);
+}
+
+.controle-titre {
+  font-family: "Pixelify Sans", monospace;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--texte-doux);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+  white-space: nowrap;
 }
 
-.preference-switch:hover {
-  color: var(--texte);
-  border-color: var(--trait);
-  background: var(--accent-doux);
-}
+/* Interrupteur segmenté moderne : un curseur glisse sous l'option active */
 
-.switch-track {
+.segment {
   position: relative;
-  display: block;
-  width: 30px;
-  height: 16px;
-  border: 1px solid var(--trait-fort);
+  display: inline-flex;
+  align-items: stretch;
+  padding: 3px;
+  border: 1px solid var(--trait);
   border-radius: 999px;
   background: var(--bg-doux);
-  transition: background-color 0.35s ease, border-color 0.35s ease;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-.switch-thumb {
+.segment-option {
+  position: relative;
+  z-index: 2;
+  min-width: 54px;
+  padding: 6px 13px;
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  color: var(--texte-faible);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+.segment-option[aria-checked="true"] {
+  color: var(--bouton-texte);
+}
+
+.segment-pouce {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--texte);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease;
+  z-index: 1;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--pouce-largeur, 54px);
+  border-radius: 999px;
+  background: var(--bouton-fond);
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transform: translateX(var(--pouce-decalage, 0px));
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.preference-switch[aria-checked="true"] .switch-track {
-  background: var(--accent-doux);
+.bouton-controle {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  color: var(--texte);
+  background: var(--verre-panneau);
+  border: 1px solid var(--trait-fort);
+  border-radius: 50%;
+  box-shadow: var(--ombre), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.bouton-controle svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  fill: none;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.bouton-controle:hover {
+  transform: translateY(-3px);
   border-color: var(--accent);
 }
 
-.preference-switch[aria-checked="true"] .switch-thumb {
-  transform: translateX(14px);
-  background: var(--accent);
+.bouton-controle:active {
+  transform: translateY(0) scale(0.94);
 }
 
-.switch-label {
-  min-width: 34px;
-  text-align: left;
-  white-space: nowrap;
+.controle.ouvert .bouton-controle {
+  border-color: var(--accent);
+  background: var(--accent-doux);
+}
+
+.controle.ouvert .bouton-controle svg {
+  transform: rotate(90deg);
 }
 
 .bouton-menu {
@@ -520,9 +606,48 @@ nav a.bouton {
 }
 
 .panneau {
+  position: relative;
+  border-radius: 28px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Plaque de verre en profondeur : elle reçoit le flou d'arriere-plan et
+   reste derriere le contenu, ce qui cree le parallaxe 3D au survol. */
+
+.panneau::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--trait);
+  border-radius: inherit;
+  background: var(--verre-panneau);
+  box-shadow: var(--ombre);
+  transform: translate3d(0, 0, -28px) scale(1.03);
+}
+
+@supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+  .panneau::before {
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+}
+
+.panneau-contenu {
+  position: relative;
   padding: clamp(24px, 4.5vw, 48px);
   border-radius: 28px;
-  background: var(--verre-panneau);
+  transform-style: preserve-3d;
+}
+
+.panneau.tilt {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+
+.panneau-contenu > * {
+  position: relative;
+  transform: translateZ(20px);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .panneau h2 {
@@ -533,6 +658,26 @@ nav a.bouton {
   color: var(--accent);
 }
 
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-family: "Pixelify Sans", monospace;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--texte-faible);
+}
+
+.eyebrow i {
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+}
+
 .panneau p {
   max-width: 76ch;
   margin: 0 0 16px;
@@ -541,8 +686,51 @@ nav a.bouton {
   color: var(--texte-doux);
 }
 
-.panneau p:last-child {
+.panneau p:last-of-type {
   margin-bottom: 0;
+}
+
+/* Lettrine pixel : signature visuelle moderne du bloc d'engagement */
+
+.panneau .lead {
+  max-width: 62ch;
+  color: var(--texte);
+}
+
+.panneau .lead::first-letter {
+  float: left;
+  margin: 6px 14px 0 0;
+  font-family: "Pixelify Sans", monospace;
+  font-size: clamp(52px, 6vw, 78px);
+  line-height: 0.78;
+  color: var(--accent);
+  text-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.piliers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.piliers li {
+  padding: 8px 16px;
+  font-family: "Pixelify Sans", monospace;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--texte);
+  background: var(--accent-doux);
+  border: 1px solid var(--trait);
+  border-radius: 999px;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+}
+
+.piliers li:hover {
+  transform: translateZ(30px) translateY(-3px);
+  border-color: var(--accent);
 }
 
 /* --------------------------------------------------------------------------
@@ -611,9 +799,33 @@ nav a.bouton {
   box-sizing: border-box;
   height: 100%;
   padding: 12px;
+  border: 1px solid var(--trait);
   border-radius: var(--rayon);
+  background: transparent;
+  box-shadow: var(--ombre);
   transform-style: preserve-3d;
   transform: translateZ(0);
+}
+
+/* Le verre est porte par un pseudo-element : backdrop-filter aplatit
+   transform-style dans Chromium, ce qui supprimerait la profondeur 3D
+   du contenu de la carte. */
+
+.carte-avant::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--verre);
+  pointer-events: none;
+  transform: translateZ(-1px);
+}
+
+@supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+  .carte-avant::before {
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    backdrop-filter: blur(12px) saturate(135%);
+  }
 }
 
 .boite-couche {
@@ -734,17 +946,33 @@ nav a.bouton {
   color: var(--texte-doux);
 }
 
-.badge-carte {
+/* Badge vectoriel : minuscule, colle au coin haut-droit de l'image */
+
+.carte-media {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.carte .badge-carte {
   position: absolute;
-  top: 18px;
-  right: 18px;
+  top: 6px;
+  right: 6px;
   z-index: 4;
-  width: 48px;
-  height: 48px;
-  border-radius: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
   object-fit: contain;
   pointer-events: none;
-  filter: grayscale(1) drop-shadow(0 5px 9px rgba(0, 0, 0, 0.42));
+  filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.55));
+  transform: translateZ(14px);
+}
+
+.levrer.vu .carte:hover .badge-carte {
+  transform: translateZ(26px) scale(1.08);
+}
+
+.carte .badge-carte + img {
+  border: 1px solid var(--trait);
 }
 
 /* --------------------------------------------- Variante claire du theme */
@@ -768,8 +996,8 @@ html[data-theme="light"] .levrer.vu .carte:hover .boite-couche.c6 {
   box-shadow: 30px 40px 66px -12px rgba(18, 45, 39, 0.4);
 }
 
-html[data-theme="light"] .badge-carte {
-  filter: grayscale(1) drop-shadow(0 5px 9px rgba(0, 0, 0, 0.22));
+html[data-theme="light"] .carte .badge-carte {
+  filter: drop-shadow(0 3px 7px rgba(18, 45, 39, 0.3));
 }
 
 /* --------------------------------------------------------------------------
@@ -859,13 +1087,6 @@ html[data-theme="light"] .badge-carte {
     margin-left: 0;
   }
 
-  .preferences {
-    margin: 12px 0 4px;
-    padding: 10px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--trait);
-  }
-
   .hero {
     padding: 64px 20px 48px;
   }
@@ -881,6 +1102,15 @@ html[data-theme="light"] .badge-carte {
 
   .titre-vide {
     -webkit-text-stroke-width: 1.5px;
+  }
+
+  .controle-panneau {
+    padding: 14px;
+  }
+
+  .segment-option {
+    min-width: 48px;
+    padding: 6px 10px;
   }
 }
 
