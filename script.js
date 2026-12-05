@@ -246,8 +246,6 @@
       navigation: "Navigation principale",
       skipLink: "Aller au contenu",
       languageSwitched: "Langue française activée",
-      messageHello: "Merci d'être là.",
-      messageBye: "À bientôt !",
       docTitle: "Ecoles Riad — Quatre cycles, de la maternelle au lycée"
     },
     en: {
@@ -296,8 +294,6 @@
       navigation: "Main navigation",
       skipLink: "Skip to content",
       languageSwitched: "English language enabled",
-      messageHello: "Thanks for stopping by.",
-      messageBye: "See you soon.",
       docTitle: "Ecoles Riad — Four school stages, from preschool to high school"
     }
   };
@@ -991,15 +987,16 @@
     tempsHello = performance.now();
     byeVisible = false;
     messageFond.classList.add("visible");
-    scrambler(messageFond, textes[langueActive].messageHello, false);
+    scrambler(messageFond, "Hello world", false);
     sonMessage("hello");
   }
 
   function afficherBye() {
     if (!messageFond) return;
+    var choix = Math.random() < 0.5 ? "Bye :)" : "Bye ^^";
     byeVisible = true;
     messageFond.classList.add("visible");
-    scrambler(messageFond, textes[langueActive].messageBye, false);
+    scrambler(messageFond, choix, false);
     sonMessage("bye");
   }
 

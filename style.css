@@ -1134,10 +1134,10 @@ html[data-theme="light"] .carte-media picture {
 .cartes .levrer:nth-child(4),
 .cartes .levrer:nth-child(4) .carte { transition-delay: 0.48s; }
 
-/* Respiration finale : grand espace vide sous le dernier bloc */
+/* Respiration finale : grand espace vide supplementaire sous le dernier bloc */
 
 .espace-bas {
-  height: 60vh;
+  height: 100vh;
   pointer-events: none;
 }
 
