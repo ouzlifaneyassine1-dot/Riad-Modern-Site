@@ -13,19 +13,19 @@ Le projet a été peaufiné avec l’aide de son frère, développeur web et tes
 - Vitrine statique en HTML / CSS / JavaScript, sans dépendance de build.
 - Quatre cycles : maternelle, primaire, collège, lycée.
 - Bilingue français / anglais, thème sombre / clair, sons d’interface activables — les trois préférences sont mémorisées dans le navigateur.
-- Scène 3D décorative en Three.js, rendue à 30 images/s avec carte d’ombres recalculée uniquement quand nécessaire.
+- Scène 3D décorative en Three.js, rendue à 30 images/s, dont la carte d’ombres n’est recalculée que lorsque le déplacement devient perceptible.
 
 ## Optimisations
 
-- Polices auto-hébergées (`fonts/`) : plus aucune requête vers Google Fonts, préchargement des deux WOFF2 critiques.
-- Images responsives (`images/variants/`) en WebP avec `srcset` et dimensions explicites pour éviter les décalages de mise en page.
-- Badges d’origine redimensionnés à 60 px (2× la taille d’affichage de 30 px) en PNG transparent et WebP sans perte.
-- Scène 3D : ombres statiques, rendu limité à 30 fps, boucle mise en pause quand l’onglet est masqué, chargement de Three.js via `modulepreload`.
-- Sons d’interface très légers (3 à 12 Ko) chargés à la demande.
+- Polices auto-hébergées (`fonts/`, sous-ensembles latin + latin-ext) : plus aucune requête vers Google Fonts, préchargement des deux WOFF2 critiques.
+- Images responsives (`images/variants/`) en WebP avec `srcset` et dimensions explicites pour éviter les décalages de mise en page ; le hero dispose d’un candidat 1600 px pour les écrans haute densité.
+- Badges d’origine redimensionnés à 80 px (2× la taille d’affichage de 40 px) en PNG transparent et WebP sans perte.
+- Scène 3D : ombres recalculées à la demande, rendu limité à 30 fps, boucle mise en pause quand l’onglet est masqué, mouvement coupé si `prefers-reduced-motion`, chargement de Three.js via `modulepreload`.
+- Sons d’interface (4 à 36 Ko) chargés après la première interaction, jamais au démarrage.
 
 ## Crédits
 
 - **Sons d’interface :** fichiers MP3 issus de [Mixkit](https://mixkit.co/free-sound-effects/) ([Mixkit License](https://mixkit.co/license/) — usage gratuit, attribution facultative), stockés dans `sounds/` : `survol`, `clic`, `focus`, `navigation`, `menu`, `bascule`, `positif`, `erreur`.
-- **Badges :** illustrations d’origine fournies par l’école (`images/badge-*-transparent.png`), optimisées pour l’affichage web en 30 px.
+- **Badges :** illustrations d’origine fournies par l’école (`images/badge-*-transparent.png`), optimisées pour l’affichage web en 40 px.
 - **Polices :** [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) et [Manrope](https://fonts.google.com/specimen/Manrope), sous licence SIL Open Font License 1.1, auto-hébergées dans `fonts/`.
-- **Scène 3D :** [Three.js](https://threejs.org/) (CDN jsDelivr, repli unpkg).
+- **Scène 3D :** [Three.js](https://threejs.org/) r170 (CDN jsDelivr, repli unpkg), licence MIT.

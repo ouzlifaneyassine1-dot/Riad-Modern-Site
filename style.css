@@ -24,7 +24,7 @@
   --verre-panneau: rgba(0, 0, 0, 0.4);
   --bouton-fond: #f3f4f3;
   --bouton-texte: #070b0a;
-  --points: rgba(255, 255, 255, 0.52);
+  --points: rgba(255, 255, 255, 0.577);
   --ombre: 0 28px 64px -40px rgba(0, 0, 0, 0.95);
   --rayon: 22px;
   --transition: 0.55s cubic-bezier(0.16, 1, 0.3, 1);
@@ -45,7 +45,7 @@ html[data-theme="light"] {
   --verre-panneau: rgba(0, 0, 0, 0.16);
   --bouton-fond: #0c100f;
   --bouton-texte: #f3f4f3;
-  --points: rgba(0, 0, 0, 0.26);
+  --points: rgba(0, 0, 0, 0.289);
   --ombre: 0 28px 64px -42px rgba(18, 45, 39, 0.5);
 }
 
@@ -174,8 +174,8 @@ li {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background-image: radial-gradient(circle at 50% 50%, var(--points) 0 0.85px, transparent 1px);
-  background-size: 7.2px 7.2px;
+  background-image: radial-gradient(circle at 50% 50%, var(--points) 0 2.75px, transparent 3px);
+  background-size: 25px 25px;
   background-position: 0 0;
 }
 
@@ -514,8 +514,8 @@ nav a.bouton {
 .bouton-controle {
   display: grid;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
   color: var(--texte);
   background: var(--verre-panneau);
   border: 1px solid var(--trait-fort);
@@ -526,8 +526,8 @@ nav a.bouton {
 }
 
 .bouton-controle svg {
-  width: 22px;
-  height: 22px;
+  width: 19px;
+  height: 19px;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
@@ -589,8 +589,15 @@ nav a.bouton {
   padding: 92px 24px 64px;
 }
 
+/* Cible du lien d'evitement : contour visible seulement au clavier. */
+
 main:focus {
   outline: none;
+}
+
+main:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -6px;
 }
 
 .hero-texte {
@@ -742,7 +749,7 @@ html[data-theme="light"] .titre-vide {
   font-family: "Pixelify Sans", monospace;
   font-size: clamp(26px, 3.6vw, 40px);
   line-height: 1.2;
-  color: var(--accent);
+  color: var(--accent-texte);
 }
 
 .panneau p {
@@ -771,7 +778,7 @@ html[data-theme="light"] .titre-vide {
   font-family: "Pixelify Sans", monospace;
   font-size: clamp(52px, 6vw, 78px);
   line-height: 0.78;
-  color: var(--accent);
+  color: var(--accent-texte);
   text-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
 }
 
@@ -1023,7 +1030,7 @@ html[data-theme="light"] .titre-vide {
   color: var(--texte-doux);
 }
 
-/* Badge original de l'ecole : 30 px, colle au coin haut-droit de l'image */
+/* Badge original de l'ecole : 40 px, colle au coin haut-droit de l'image */
 
 .carte-media {
   position: relative;
@@ -1035,8 +1042,8 @@ html[data-theme="light"] .titre-vide {
   top: 8px;
   right: 8px;
   z-index: 4;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   pointer-events: none;
   filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.55));
   transform: translateZ(14px);
@@ -1044,8 +1051,8 @@ html[data-theme="light"] .titre-vide {
 
 .carte .badge-carte {
   display: block;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   border: 0;
   border-radius: 0;
   object-fit: contain;
@@ -1113,80 +1120,6 @@ html[data-theme="light"] .carte-media picture {
 .espace-bas {
   height: 56vh;
   pointer-events: none;
-}
-
-/* --------------------------------------------------------------------------
-   Pied de page
-   -------------------------------------------------------------------------- */
-
-.pied {
-  position: relative;
-  z-index: 3;
-  border-top: 1px solid var(--trait);
-  background: var(--bg-doux);
-}
-
-.pied-grille {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 32px 48px;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 48px 24px 56px;
-}
-
-.pied-bloc {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.pied-marque {
-  margin: 0;
-  font-family: "Pixelify Sans", monospace;
-  font-size: 20px;
-  letter-spacing: 0.02em;
-  color: var(--texte);
-}
-
-.pied-ligne {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--texte-faible);
-}
-
-.pied-lien {
-  font-family: "Pixelify Sans", monospace;
-  font-size: 14px;
-  color: var(--accent-texte);
-  text-decoration: none;
-  text-underline-offset: 4px;
-}
-
-.pied-lien:hover {
-  text-decoration: underline;
-}
-
-.pied-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.pied-nav a {
-  font-size: 13.5px;
-  color: var(--texte-doux);
-  text-decoration: none;
-  text-underline-offset: 4px;
-  transition: color 0.3s ease;
-}
-
-.pied-nav a:hover {
-  color: var(--accent-texte);
-  text-decoration: underline;
 }
 
 /* --------------------------------------------------------------------------
@@ -1270,18 +1203,6 @@ html[data-theme="light"] .carte-media picture {
   .segment-option {
     min-width: 48px;
     padding: 6px 10px;
-  }
-
-  .pied-grille {
-    flex-direction: column;
-    gap: 26px;
-    padding: 36px 20px 44px;
-  }
-
-  .pied-nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 10px 18px;
   }
 }
 

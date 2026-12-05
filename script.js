@@ -20,10 +20,15 @@
     if (boutonMenu) {
       boutonMenu.setAttribute("aria-label", etat ? textes[langueActive].menuClose : textes[langueActive].menu);
     }
+
     if (etat) {
       var premier = menu.querySelector("a");
       if (premier) premier.focus();
+      return;
     }
+
+    /* A la fermeture, le focus ne doit pas rester sur un lien masque. */
+    if (boutonMenu && menu.contains(document.activeElement)) boutonMenu.focus();
   }
 
   if (boutonMenu && menu) {
@@ -32,7 +37,17 @@
     });
 
     menu.addEventListener("click", function (e) {
-      if (e.target.closest("a")) ouvrirMenu(false);
+      var lien = e.target.closest("a");
+      if (!lien) return;
+
+      var ancre = lien.getAttribute("href");
+      ouvrirMenu(false);
+
+      /* La section cible devient le point de focus apres navigation. */
+      if (ancre && ancre.charAt(0) === "#") {
+        var cible = document.querySelector(ancre);
+        if (cible && typeof cible.focus === "function") cible.focus({ preventScroll: true });
+      }
     });
 
     document.addEventListener("keydown", function (e) {
@@ -230,9 +245,6 @@
       menuClose: "Fermer le menu",
       navigation: "Navigation principale",
       skipLink: "Aller au contenu",
-      footerNavLabel: "Liens de pied de page",
-      footerAddress: "Aïn Chock, Casablanca — depuis 2006",
-      footerReinscription: "Réinscriptions 2026–2027 ouvertes",
       languageSwitched: "Langue française activée",
       docTitle: "Ecoles Riad — Quatre cycles, de la maternelle au lycée"
     },
@@ -281,9 +293,6 @@
       menuClose: "Close the menu",
       navigation: "Main navigation",
       skipLink: "Skip to content",
-      footerNavLabel: "Footer links",
-      footerAddress: "Aïn Chock, Casablanca — since 2006",
-      footerReinscription: "Enrollment for 2026–2027 is open",
       languageSwitched: "English language enabled",
       docTitle: "Ecoles Riad — Four school stages, from preschool to high school"
     }
@@ -316,6 +325,7 @@
   var controlePanneau = document.getElementById("controle-panneau");
   var metaTheme = document.querySelector('meta[name="theme-color"]');
   var scene3d = null;
+  var majTabindexSegments = [];
 
   /* Curseur du segment : largeur et decalage calcules depuis l'option active */
 
@@ -327,6 +337,61 @@
 
     segment.style.setProperty("--pouce-largeur", option.offsetWidth + "px");
     segment.style.setProperty("--pouce-decalage", option.offsetLeft + "px");
+  }
+
+  /* Groupe de boutons radio : un seul point de tabulation, fleches pour
+     changer d'option (pattern ARIA attendu pour role="radiogroup"). */
+
+  function connecterSegment(segment, attribut, appliquer) {
+    if (!segment) return;
+
+    var options = Array.prototype.slice.call(segment.querySelectorAll("[" + attribut + "]"));
+    if (!options.length) return;
+
+    function optionActive() {
+      for (var i = 0; i < options.length; i++) {
+        if (options[i].getAttribute("aria-checked") === "true") return options[i];
+      }
+      return options[0];
+    }
+
+    function majTabindex() {
+      var active = optionActive();
+      options.forEach(function (option) {
+        option.tabIndex = option === active ? 0 : -1;
+      });
+    }
+
+    segment.addEventListener("click", function (e) {
+      var option = e.target.closest("[" + attribut + "]");
+      if (!option || option.getAttribute("aria-checked") === "true") return;
+      appliquer(option);
+    });
+
+    segment.addEventListener("keydown", function (e) {
+      var index = options.indexOf(document.activeElement);
+      if (index === -1) return;
+
+      var cible = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        cible = options[(index + 1) % options.length];
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        cible = options[(index - 1 + options.length) % options.length];
+      } else if (e.key === "Home") {
+        cible = options[0];
+      } else if (e.key === "End") {
+        cible = options[options.length - 1];
+      }
+
+      if (!cible) return;
+      e.preventDefault();
+
+      if (cible.getAttribute("aria-checked") !== "true") appliquer(cible);
+      cible.focus();
+    });
+
+    majTabindex();
+    majTabindexSegments.push(majTabindex);
   }
 
   function positionnerPouces() {
@@ -361,6 +426,10 @@
       positionnerPouce(segmentSon, sonActif ? "on" : "off", "data-sound-option");
     }
 
+    majTabindexSegments.forEach(function (maj) {
+      maj();
+    });
+
     if (controlePanneau) controlePanneau.setAttribute("aria-label", t.preferences);
     if (controleBouton) {
       controleBouton.setAttribute("aria-label", t.preferences);
@@ -374,7 +443,7 @@
     }
   }
 
-  function appliquerLangue(langue, animer) {
+  function appliquerLangue(langue, animer, annoncer) {
     langueActive = langue;
     document.documentElement.lang = langue;
 
@@ -405,8 +474,9 @@
     mettreAJourCommandes();
     ecrirePreference("riad-langue", langue);
 
+    /* On n'annonce le changement que sur action explicite, pas au chargement. */
     var annonce = document.getElementById("annonce");
-    if (annonce) annonce.textContent = textes[langue].languageSwitched;
+    if (annonce && annoncer) annonce.textContent = textes[langue].languageSwitched;
   }
 
   function appliquerTheme(theme) {
@@ -418,51 +488,48 @@
     ecrirePreference("riad-theme", theme);
   }
 
-  if (segmentTheme) {
-    segmentTheme.addEventListener("click", function (e) {
-      var option = e.target.closest("[data-theme-option]");
-      if (!option || option.dataset.themeOption === themeActif) return;
+  function basculerSon(wanted) {
+    if (wanted === sonActif) return;
+
+    if (wanted) {
+      sonActif = true;
       activerAudio();
-      appliquerTheme(option.dataset.themeOption);
+      ecrirePreference("riad-son", "on");
+      mettreAJourCommandes();
       jouerSon("bascule", 0.3);
-    });
+      return;
+    }
+
+    /* Signal grave avant de couper : on confirme la desactivation.
+       Le repli synthetique est autorise juste apres la coupure. */
+    jouerSon(
+      "erreur",
+      0.18,
+      function (autorise) {
+        jouerNote(330, 220, 0.3, "sine", 0.022, 0, autorise);
+      },
+      true
+    );
+    sonActif = false;
+    ecrirePreference("riad-son", "off");
+    mettreAJourCommandes();
   }
 
-  if (segmentLangue) {
-    segmentLangue.addEventListener("click", function (e) {
-      var option = e.target.closest("[data-lang-option]");
-      if (!option || option.dataset.langOption === langueActive) return;
-      activerAudio();
-      appliquerLangue(option.dataset.langOption, true);
-      jouerSon("bascule", 0.3);
-    });
-  }
+  connecterSegment(segmentTheme, "data-theme-option", function (option) {
+    activerAudio();
+    appliquerTheme(option.dataset.themeOption);
+    jouerSon("bascule", 0.3);
+  });
 
-  if (segmentSon) {
-    segmentSon.addEventListener("click", function (e) {
-      var option = e.target.closest("[data-sound-option]");
-      if (!option) return;
+  connecterSegment(segmentLangue, "data-lang-option", function (option) {
+    activerAudio();
+    appliquerLangue(option.dataset.langOption, true, true);
+    jouerSon("bascule", 0.3);
+  });
 
-      var wanted = option.dataset.soundOption === "on";
-      if (wanted === sonActif) return;
-
-      if (wanted) {
-        sonActif = true;
-        activerAudio();
-        ecrirePreference("riad-son", "on");
-        mettreAJourCommandes();
-        jouerSon("bascule", 0.3);
-      } else {
-        /* Signal grave avant de couper : on confirme la desactivation. */
-        jouerSon("erreur", 0.18, function () {
-          jouerNote(330, 220, 0.3, "sine", 0.022, 0);
-        });
-        sonActif = false;
-        ecrirePreference("riad-son", "off");
-        mettreAJourCommandes();
-      }
-    });
-  }
+  connecterSegment(segmentSon, "data-sound-option", function (option) {
+    basculerSon(option.dataset.soundOption === "on");
+  });
 
   /* Bouton flottant : ouvre le panneau de preferences, ferme au clic exterieur */
 
@@ -476,7 +543,10 @@
       requestAnimationFrame(function () {
         positionnerPouces();
 
-        var premiere = controlePanneau ? controlePanneau.querySelector(".segment-option") : null;
+        var active = controlePanneau
+          ? controlePanneau.querySelector('.segment-option[aria-checked="true"]')
+          : null;
+        var premiere = active || (controlePanneau ? controlePanneau.querySelector(".segment-option") : null);
         if (premiere) premiere.focus();
       });
     });
@@ -626,8 +696,8 @@
     }
   }
 
-  function jouerSon(cle, volume, repli) {
-    if (!audioCtx || !sonActif) return;
+  function jouerSon(cle, volume, repli, autorise) {
+    if (!audioCtx || (!sonActif && !autorise)) return;
 
     var diffuser = function () {
       Promise.resolve(chargerSon(cle)).then(function (tampon) {
@@ -642,7 +712,7 @@
           return;
         }
 
-        if (repli) repli();
+        if (repli) repli(Boolean(autorise));
       });
     };
 
@@ -679,9 +749,11 @@
   /* Enveloppe douce : attaque progressive, corps qui decroche, extinction
      progressive. Une harmonique discrete apporte de la chaleur sans durete. */
 
-  function jouerNote(freqDebut, freqFin, duree, type, volume, delai) {
-    if (!audioCtx || audioCtx.state !== "running" || !gainMaitre || mouvementReduit || !sonActif)
-      return;
+  function jouerNote(freqDebut, freqFin, duree, type, volume, delai, autorise) {
+    /* Le mouvement reduit ne coupe pas le son : seuls les replis synthetiques
+       dependent de sonActif, et l'autorisation forcee les laisse passer. */
+    if (!audioCtx || audioCtx.state !== "running" || !gainMaitre) return;
+    if (!sonActif && !autorise) return;
 
     var t0 = audioCtx.currentTime + (delai || 0);
     var attaque = Math.min(0.05, duree * 0.35);
@@ -762,7 +834,7 @@
     });
   });
 
-  document.querySelectorAll(".bouton, .bouton-menu, nav a, .segment-option, .bouton-controle").forEach(function (el) {
+  document.querySelectorAll(".bouton, .bouton-menu, .segment-option, .bouton-controle, nav a:not([href^='#'])").forEach(function (el) {
     el.addEventListener("click", function () {
       activerAudio();
       jouerSon("clic", 0.24, function () {
@@ -771,7 +843,7 @@
     });
   });
 
-  /* Navigation interne : souffle court, plus discret que le clic. */
+  /* Navigation interne : souffle court, seul (pas de clic superpose). */
 
   document.querySelectorAll('a[href^="#"]').forEach(function (el) {
     el.addEventListener("click", function () {
@@ -791,12 +863,22 @@
     });
   }
 
-  /* Focus clavier : micro-bip, jamais au premier clic de souris. */
+  /* Focus clavier : micro-bip, reserve au focus visible (donc au clavier). */
 
   document.addEventListener(
     "focusin",
     function (e) {
-      if (!e.target.matches || !e.target.matches("a, button, [tabindex]")) return;
+      var el = e.target;
+      if (!el || !el.matches || !el.matches("a, button, [tabindex]")) return;
+
+      var clavier = false;
+      try {
+        clavier = el.matches(":focus-visible");
+      } catch (erreur) {
+        clavier = false;
+      }
+      if (!clavier) return;
+
       jouerSon("focus", 0.1, function () {
         jouerNote(660, 700, 0.08, "sine", 0.012, 0);
       });
@@ -1334,6 +1416,9 @@
     var tempsPrecedent = performance.now();
     var boucleActive = false;
     var ombreSale = true;
+    var ombreRotationY = 0;
+    var ombreRotationX = 0;
+    var ombrePositionY = 0;
     var dernierRendu = 0;
     /* Fond 3D discret : 30 images/s suffisent et liberent la carte graphique. */
     var cadenceRendu = mouvementReduit ? 1000 / 24 : 1000 / 30;
@@ -1349,6 +1434,19 @@
       carte.rotation.y += (cibleRotY - carte.rotation.y) * Math.min(1, dt * 1.8);
       carte.rotation.x += (cibleRotX - carte.rotation.x) * Math.min(1, dt * 1.8);
       carte.position.y = mouvementReduit ? 0 : Math.sin(maintenant * 0.0009) * 0.06;
+
+      /* L'ombre suit la carte : on ne la recalcule que lorsque le deplacement
+         devient perceptible (sinon elle resterait detachee de la 3D). */
+      var rotationVue = Math.abs(carte.rotation.y - ombreRotationY) +
+        Math.abs(carte.rotation.x - ombreRotationX);
+      var positionVue = Math.abs(carte.position.y - ombrePositionY);
+
+      if (rotationVue > 0.002 || positionVue > 0.01) {
+        ombreSale = true;
+        ombreRotationY = carte.rotation.y;
+        ombreRotationX = carte.rotation.x;
+        ombrePositionY = carte.position.y;
+      }
 
       var nbActifs = 0;
 
