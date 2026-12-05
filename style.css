@@ -24,7 +24,9 @@
   --verre-panneau: rgba(0, 0, 0, 0.4);
   --bouton-fond: #f3f4f3;
   --bouton-texte: #070b0a;
-  --points: rgba(255, 255, 255, 0.45);
+  --points: rgba(255, 255, 255, 0.22);
+  /* Contour du titre « Riad » : gris neutre, teinte de reference */
+  --contour: rgba(243, 244, 243, 0.45);
   --ombre: 0 28px 64px -40px rgba(0, 0, 0, 0.95);
   --rayon: 22px;
   --transition: 0.55s cubic-bezier(0.16, 1, 0.3, 1);
@@ -45,7 +47,8 @@ html[data-theme="light"] {
   --verre-panneau: rgba(0, 0, 0, 0.16);
   --bouton-fond: #0c100f;
   --bouton-texte: #f3f4f3;
-  --points: rgba(0, 0, 0, 0.289);
+  --points: rgba(0, 0, 0, 0.122);
+  --contour: rgba(9, 24, 21, 0.55);
   --ombre: 0 28px 64px -42px rgba(18, 45, 39, 0.5);
 }
 
@@ -174,8 +177,8 @@ li {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background-image: radial-gradient(circle at 50% 50%, var(--points) 0 3px, transparent 3.4px);
-  background-size: 50px 50px;
+  background-image: radial-gradient(circle at 50% 50%, var(--points) 0 2px, transparent 2.4px);
+  background-size: 60px 60px;
   background-position: 0 0;
 }
 
@@ -522,7 +525,12 @@ nav a.bouton {
   border-radius: 50%;
   box-shadow: var(--ombre), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   cursor: pointer;
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease, border-color 0.35s ease;
+  /* Cache par defaut : le coin intelligent ouvre le panneau sans lui */
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease, border-color 0.35s ease,
+    opacity 0.35s ease;
 }
 
 .bouton-controle svg {
@@ -535,8 +543,9 @@ nav a.bouton {
   transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.bouton-controle:hover {
-  transform: translateY(-3px);
+.bouton-controle:hover,
+.controle.ouvert .bouton-controle:hover {
+  transform: translateY(-3px) scale(1);
   border-color: var(--accent);
 }
 
@@ -551,6 +560,26 @@ nav a.bouton {
 
 .controle.ouvert .bouton-controle svg {
   transform: rotate(90deg);
+}
+
+/* Apparait quand le panneau est ouvert, ou quand il prend le focus clavier */
+
+.controle.ouvert .bouton-controle,
+.bouton-controle:focus-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* Ecran tactile : pas de survol, le coin intelligent n'existe pas,
+   le bouton reste donc visible et cliquable. */
+
+@media (hover: none), (pointer: coarse) {
+  .bouton-controle {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
 }
 
 .bouton-menu {
@@ -617,20 +646,13 @@ main:focus-visible {
   color: var(--texte);
 }
 
-/* « Riad » en contour : trait fin, teinte adoucie et halo diffus qui
-   adoucit les angles pixelises de la police. */
+/* « Riad » en contour : trait fin, gris neutre et net (teinte de reference) */
 
 .titre-vide {
   display: block;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(243, 244, 243, 0.62);
+  -webkit-text-stroke: 1.5px var(--contour);
   paint-order: stroke fill;
-  filter: drop-shadow(0 1px 0 rgba(243, 244, 243, 0.16)) drop-shadow(0 0 9px rgba(243, 244, 243, 0.12));
-}
-
-html[data-theme="light"] .titre-vide {
-  -webkit-text-stroke: 1.5px rgba(12, 16, 15, 0.55);
-  filter: drop-shadow(0 1px 0 rgba(12, 16, 15, 0.14)) drop-shadow(0 0 9px rgba(12, 16, 15, 0.1));
 }
 
 .description {
@@ -1118,8 +1140,10 @@ html[data-theme="light"] .carte-media picture {
 .cartes .levrer:nth-child(4),
 .cartes .levrer:nth-child(4) .carte { transition-delay: 0.48s; }
 
+/* Respiration finale : grand espace vide sous le dernier bloc */
+
 .espace-bas {
-  height: 26vh;
+  height: 60vh;
   pointer-events: none;
 }
 
