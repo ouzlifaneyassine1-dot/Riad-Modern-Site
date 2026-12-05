@@ -531,14 +531,42 @@
     basculerSon(option.dataset.soundOption === "on");
   });
 
-  /* Bouton flottant : ouvre le panneau de preferences, ferme au clic exterieur */
+  /* Bouton flottant : ouvre le panneau de preferences, ferme au clic exterieur.
+     Le coin bas-droit est une zone intelligente : y placer la souris
+     ouvre le panneau sans clic (reserve a la souris, pas au tactile). */
+
+  var ZONE_SURVOL = { x: 280, y: 280 };
+  var ouvertParSurvol = false;
+  var verrouSurvol = false;
+
+  function ouvrirControle() {
+    if (!controle || !controleBouton || controle.classList.contains("ouvert")) return false;
+    controle.classList.add("ouvert");
+    controleBouton.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(positionnerPouces);
+    return true;
+  }
+
+  function fermerControle() {
+    if (!controle || !controleBouton || !controle.classList.contains("ouvert")) return;
+    controle.classList.remove("ouvert");
+    controleBouton.setAttribute("aria-expanded", "false");
+  }
 
   if (controle && controleBouton) {
     controleBouton.addEventListener("click", function () {
       var ouvert = controle.classList.toggle("ouvert");
       controleBouton.setAttribute("aria-expanded", String(ouvert));
 
-      if (!ouvert) return;
+      if (!ouvert) {
+        /* Fermeture manuelle : le survol ne rouvre pas tant que la souris
+           reste dans le coin. */
+        ouvertParSurvol = false;
+        verrouSurvol = true;
+        return;
+      }
+
+      ouvertParSurvol = false;
 
       requestAnimationFrame(function () {
         positionnerPouces();
@@ -552,17 +580,55 @@
     });
 
     document.addEventListener("click", function (e) {
-      if (!controle.classList.contains("ouvert") || controle.contains(e.target)) return;
-      controle.classList.remove("ouvert");
-      controleBouton.setAttribute("aria-expanded", "false");
+      if (!controle.classList.contains("ouvert")) return;
+      if (controleBouton.contains(e.target)) return;
+      if (controlePanneau && controlePanneau.contains(e.target)) return;
+      fermerControle();
+      ouvertParSurvol = false;
     });
 
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape" || !controle.classList.contains("ouvert")) return;
-      controle.classList.remove("ouvert");
-      controleBouton.setAttribute("aria-expanded", "false");
+      fermerControle();
+      ouvertParSurvol = false;
+      verrouSurvol = true;
       controleBouton.focus();
     });
+
+    /* Coin intelligent : la souris entre dans la zone, le panneau s'ouvre. */
+
+    document.addEventListener(
+      "pointermove",
+      function (e) {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+
+        /* Seul le bouton et le panneau visible comptent : le conteneur
+           transparent occupe une zone invisible de 272 px de large. */
+        var surControle =
+          controleBouton.contains(e.target) ||
+          (controlePanneau &&
+            controle.classList.contains("ouvert") &&
+            controlePanneau.contains(e.target));
+        var dansZone =
+          e.clientX >= window.innerWidth - ZONE_SURVOL.x &&
+          e.clientY >= window.innerHeight - ZONE_SURVOL.y;
+
+        if (dansZone && !surControle) {
+          if (verrouSurvol) return;
+          if (ouvrirControle()) ouvertParSurvol = true;
+          return;
+        }
+
+        if (!dansZone && !surControle) {
+          verrouSurvol = false;
+          if (ouvertParSurvol) {
+            fermerControle();
+            ouvertParSurvol = false;
+          }
+        }
+      },
+      { passive: true }
+    );
   }
 
   window.addEventListener("resize", positionnerPouces, { passive: true });
@@ -1096,14 +1162,16 @@
       var w = window.innerWidth;
       var h = window.innerHeight;
       var aspect = w / h;
-      var demiLargeur = Math.max(8.2, 7.0 * aspect);
+      var demiLargeur = Math.max(9.4, 8.6 * aspect);
       var demiHauteur = demiLargeur / aspect;
 
       camera.left = -demiLargeur;
       camera.right = demiLargeur;
       camera.top = demiHauteur;
       camera.bottom = -demiHauteur;
-      camera.lookAt(0, demiHauteur * 0.24, 0);
+      /* La carte 3D reste basse dans le cadre : elle ne mord plus sur
+         les cartes de cycles et la page reste courte. */
+      camera.lookAt(0, demiHauteur * 0.34, 0);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
     }

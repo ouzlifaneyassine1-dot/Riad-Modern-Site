@@ -24,7 +24,7 @@
   --verre-panneau: rgba(0, 0, 0, 0.4);
   --bouton-fond: #f3f4f3;
   --bouton-texte: #070b0a;
-  --points: rgba(255, 255, 255, 0.577);
+  --points: rgba(255, 255, 255, 0.45);
   --ombre: 0 28px 64px -40px rgba(0, 0, 0, 0.95);
   --rayon: 22px;
   --transition: 0.55s cubic-bezier(0.16, 1, 0.3, 1);
@@ -174,8 +174,8 @@ li {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background-image: radial-gradient(circle at 50% 50%, var(--points) 0 2.75px, transparent 3px);
-  background-size: 25px 25px;
+  background-image: radial-gradient(circle at 50% 50%, var(--points) 0 3px, transparent 3.4px);
+  background-size: 50px 50px;
   background-position: 0 0;
 }
 
@@ -190,7 +190,7 @@ li {
 .forme {
   position: absolute;
   filter: blur(72px);
-  opacity: 0.5;
+  opacity: 0.45;
   will-change: transform;
 }
 
@@ -617,19 +617,20 @@ main:focus-visible {
   color: var(--texte);
 }
 
-/* « Riad » en contour : trait plus fin et halo diffus qui adoucit
-   les angles pixelises de la police. */
+/* « Riad » en contour : trait fin, teinte adoucie et halo diffus qui
+   adoucit les angles pixelises de la police. */
 
 .titre-vide {
   display: block;
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--texte);
+  -webkit-text-stroke: 1.5px rgba(243, 244, 243, 0.62);
   paint-order: stroke fill;
-  filter: drop-shadow(0 1px 0 rgba(243, 244, 243, 0.32)) drop-shadow(0 0 8px rgba(243, 244, 243, 0.2));
+  filter: drop-shadow(0 1px 0 rgba(243, 244, 243, 0.16)) drop-shadow(0 0 9px rgba(243, 244, 243, 0.12));
 }
 
 html[data-theme="light"] .titre-vide {
-  filter: drop-shadow(0 1px 0 rgba(12, 16, 15, 0.24)) drop-shadow(0 0 8px rgba(12, 16, 15, 0.14));
+  -webkit-text-stroke: 1.5px rgba(12, 16, 15, 0.55);
+  filter: drop-shadow(0 1px 0 rgba(12, 16, 15, 0.14)) drop-shadow(0 0 9px rgba(12, 16, 15, 0.1));
 }
 
 .description {
@@ -749,7 +750,7 @@ html[data-theme="light"] .titre-vide {
   font-family: "Pixelify Sans", monospace;
   font-size: clamp(26px, 3.6vw, 40px);
   line-height: 1.2;
-  color: var(--accent-texte);
+  color: var(--texte);
 }
 
 .panneau p {
@@ -778,7 +779,7 @@ html[data-theme="light"] .titre-vide {
   font-family: "Pixelify Sans", monospace;
   font-size: clamp(52px, 6vw, 78px);
   line-height: 0.78;
-  color: var(--accent-texte);
+  color: var(--texte);
   text-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
 }
 
@@ -1118,7 +1119,7 @@ html[data-theme="light"] .carte-media picture {
 .cartes .levrer:nth-child(4) .carte { transition-delay: 0.48s; }
 
 .espace-bas {
-  height: 56vh;
+  height: 26vh;
   pointer-events: none;
 }
 
