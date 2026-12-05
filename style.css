@@ -63,6 +63,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--trait-fort) var(--bg);
+  scrollbar-width: thin;
 }
 
 body {
@@ -72,6 +74,7 @@ body {
   font-family: "Manrope", Arial, sans-serif;
   background-color: var(--bg);
   color: var(--texte);
+  caret-color: var(--accent);
   transition: background-color 0.6s ease, color 0.6s ease;
 }
 
@@ -92,15 +95,6 @@ body {
   background: var(--trait-fort);
   border: 2px solid var(--bg);
   border-radius: 8px;
-}
-
-html {
-  scrollbar-color: var(--trait-fort) var(--bg);
-  scrollbar-width: thin;
-}
-
-body {
-  caret-color: var(--accent);
 }
 
 /* Titres equilibres, paragraphes sans mot coupe en fin de ligne */
@@ -194,7 +188,6 @@ li {
   position: absolute;
   filter: blur(72px);
   opacity: 0.45;
-  will-change: transform;
 }
 
 .forme-1 {
@@ -415,12 +408,16 @@ nav a.bouton {
   flex-direction: column-reverse;
   align-items: flex-end;
   gap: 12px;
+  /* La boite du conteneur est large de 272 px meme paneau ferme : sans ce
+     reglage, elle avalerait les clics dans tout le coin bas-droit. */
+  pointer-events: none;
 }
 
 .controle-panneau {
   width: min(272px, calc(100vw - 32px));
   max-height: min(60vh, 420px);
   overflow-y: auto;
+  pointer-events: auto;
   padding: 16px;
   border: 1px solid var(--trait);
   border-radius: 20px;
@@ -1026,6 +1023,7 @@ main:focus-visible {
   display: block;
   width: 100%;
   height: 160px;
+  border: 1px solid var(--trait);
   border-radius: 15px;
   object-fit: cover;
 }
@@ -1084,10 +1082,6 @@ main:focus-visible {
 
 .levrer.vu .carte:hover .carte-media picture {
   transform: translateZ(26px) scale(1.08);
-}
-
-.carte-media > img {
-  border: 1px solid var(--trait);
 }
 
 /* --------------------------------------------- Variante claire du theme */
